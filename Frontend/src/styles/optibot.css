@@ -1,0 +1,529 @@
+/* OptiBot is an optional companion, outside the operational page layout. */
+.ob-launcher,
+.ob-menu,
+.ob-invitation,
+.ob-tour {
+  font-family: Inter, sans-serif;
+  box-sizing: border-box;
+  color: #17303b;
+}
+.ob-launcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cf7857;
+  background: #17303b;
+  color: #f4c6a9;
+  cursor: pointer;
+  box-shadow: 0 6px 24px #17303b30;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.ob-launcher:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px #17303b45;
+}
+.ob-launcher:focus-visible,
+.ob-tour button:focus-visible,
+.ob-menu button:focus-visible {
+  outline: 3px solid #dd8b61;
+  outline-offset: 3px;
+}
+.ob-launcher-floating {
+  position: fixed;
+  z-index: 95;
+  right: 22px;
+  width: 60px;
+  height: 60px;
+  border-radius: 21px;
+}
+.ob-launcher svg {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.ob-robot-screen {
+  fill: #17303b;
+}
+.ob-robot-smile {
+  stroke: #17303b;
+}
+.ob-launcher-label {
+  position: absolute;
+  right: 72px;
+  background: #17303b;
+  color: #fff8f0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(4px);
+  transition: 0.18s;
+}
+.ob-launcher:hover .ob-launcher-label,
+.ob-launcher:focus-visible .ob-launcher-label {
+  opacity: 1;
+  transform: none;
+}
+.ob-launcher-inspector {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: none;
+  flex: none;
+}
+.ob-launcher-inspector svg {
+  width: 26px;
+  height: 26px;
+}
+.dialog-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+.warehouse-workspace.ob-enabled > main:not(.react-full-main) {
+  padding-bottom: 110px;
+}
+.ob-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #17303b;
+  color: #f4c6a9;
+  border-radius: 12px;
+}
+.ob-mascot svg {
+  width: 29px;
+  height: 29px;
+}
+.ob-invitation {
+  position: fixed;
+  z-index: 94;
+  right: 22px;
+  width: 280px;
+  max-width: calc(100vw - 28px);
+  padding: 19px;
+  background: #fffaf1;
+  border: 1px solid #dbc8b5;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #17303b24;
+  animation: ob-arrive 0.22s ease-out;
+}
+.ob-invitation:after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  right: 22px;
+  width: 12px;
+  height: 12px;
+  background: #fffaf1;
+  border-right: 1px solid #dbc8b5;
+  border-bottom: 1px solid #dbc8b5;
+  transform: rotate(45deg);
+}
+.ob-invitation-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+.ob-invitation-title span {
+  color: #b65836;
+}
+.ob-invitation p {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5b6a6d;
+}
+.ob-invitation-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ob-button {
+  border-radius: 7px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  font:
+    600 12px/1.3 Inter,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.ob-primary {
+  background: #17303b;
+  color: #fffaf1;
+  border-color: #17303b;
+}
+.ob-primary:hover {
+  background: #294b58;
+}
+.ob-secondary {
+  background: #faf6ed;
+  color: #17303b;
+  border-color: #d8d6cb;
+}
+.ob-secondary:hover {
+  background: #eee9de;
+}
+.ob-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ob-link-button {
+  font:
+    500 11px/1.4 Inter,
+    sans-serif;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #637175;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ob-link-button:hover {
+  color: #a74c2d;
+}
+.ob-wide {
+  width: 100%;
+}
+.ob-icon-button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #637175;
+  border: 0;
+  border-radius: 6px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.ob-icon-button:hover {
+  background: #eee7dc;
+  color: #17303b;
+}
+.ob-menu {
+  position: fixed;
+  inset: auto 22px 94px auto;
+  margin: 0;
+  width: 312px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 118px);
+  padding: 20px;
+  border: 1px solid #dac8b6;
+  border-radius: 17px;
+  background: #fffaf1;
+  box-shadow: 0 15px 55px #17303b30;
+  overflow: auto;
+  animation: ob-arrive 0.18s ease-out;
+}
+.ob-menu::backdrop {
+  background: transparent;
+}
+.ob-menu-head,
+.ob-coach-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ob-menu-head strong,
+.ob-coach-head strong {
+  font:
+    700 14px/1.3 'Space Grotesk',
+    sans-serif;
+}
+.ob-menu-head p {
+  font-size: 10px;
+  color: #6a7777;
+  margin: 3px 0 0;
+}
+.ob-menu-head .ob-icon-button {
+  margin-left: auto;
+}
+.ob-menu-intro {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5b6a6d;
+  margin: 17px 0;
+}
+.ob-guide-picker {
+  display: block;
+  margin: 20px 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.ob-guide-picker select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 9px;
+  background: #fffef9;
+  color: #17303b;
+  border: 1px solid #d8d6cb;
+  border-radius: 7px;
+  font:
+    400 12px Inter,
+    sans-serif;
+}
+.ob-preference {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e5ddce;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #637175;
+}
+.ob-preference input {
+  margin: 3px 0 0;
+  accent-color: #b65836;
+}
+.ob-storage-note {
+  font-size: 11px;
+  color: #a74c2d;
+}
+.ob-tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  outline: none;
+}
+.ob-tour::backdrop {
+  background: transparent;
+}
+.ob-tour-wash {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 26, 36, 0.76);
+}
+.ob-tour-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid #f0b18b;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 9999px rgba(10, 26, 36, 0.76),
+    0 0 0 5px #f0b18b32;
+  pointer-events: none;
+  transition:
+    left 0.22s ease,
+    top 0.22s ease,
+    width 0.22s ease,
+    height 0.22s ease;
+}
+.ob-coach {
+  position: fixed;
+  box-sizing: border-box;
+  width: 304px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 17px;
+  background: #fffaf1;
+  border: 1px solid #e2c8b0;
+  border-radius: 14px;
+  box-shadow: 0 16px 60px #0004;
+  overflow: auto;
+  animation: ob-arrive 0.18s ease-out;
+}
+.ob-coach-head > div {
+  display: grid;
+  gap: 2px;
+}
+.ob-coach-head > div > span {
+  font-size: 10px;
+  color: #7a817d;
+}
+.ob-step-count {
+  margin-left: auto;
+  white-space: nowrap;
+  font:
+    11px 'JetBrains Mono',
+    monospace;
+  color: #9b5337;
+}
+.ob-coach-head {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e8dfd0;
+}
+.ob-coach-head .ob-mascot {
+  width: 32px;
+  height: 32px;
+}
+.ob-coach-head .ob-mascot svg {
+  width: 26px;
+  height: 26px;
+}
+.ob-coach-copy h2 {
+  font:
+    600 18px/1.35 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.3px;
+  margin: 15px 0 8px;
+  color: #17303b;
+}
+.ob-coach-copy p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #5b6a6d;
+  margin: 0;
+}
+.ob-coach-copy .ob-coach-benefit {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid #e8dfd0;
+}
+.ob-coach-benefit > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #9b5337;
+  font-size: 10px;
+  font-weight: 600;
+}
+.ob-coach-copy .ob-missing {
+  font-size: 10px;
+  margin-top: 7px;
+  color: #9b5337;
+}
+.ob-coach-progress {
+  display: flex;
+  gap: 4px;
+  margin: 17px 0 14px;
+}
+.ob-coach-progress span {
+  height: 3px;
+  flex: 1;
+  background: #e5dfd3;
+  border-radius: 5px;
+}
+.ob-coach-progress .is-done {
+  background: #b65836;
+}
+.ob-coach-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ob-coach-actions > span {
+  flex: 1;
+}
+@keyframes ob-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .ob-launcher-floating {
+    width: 52px;
+    height: 52px;
+    right: 14px;
+    border-radius: 18px;
+  }
+  .ob-launcher-floating svg {
+    width: 33px;
+    height: 33px;
+  }
+  .ob-invitation {
+    right: 14px;
+  }
+  .ob-menu {
+    right: 12px;
+    bottom: 87px;
+  }
+  .ob-coach {
+    padding: 15px;
+  }
+  .ob-coach-copy h2 {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-launcher,
+  .ob-launcher-label,
+  .ob-tour-ring {
+    transition: none;
+  }
+  .ob-menu,
+  .ob-invitation,
+  .ob-coach {
+    animation: none;
+  }
+}
+@media (max-height: 420px) and (min-width: 600px) {
+  .ob-coach {
+    width: 640px;
+    padding: 10px;
+  }
+  .ob-coach-head {
+    padding-bottom: 6px;
+  }
+  .ob-coach-head .ob-mascot {
+    width: 28px;
+    height: 28px;
+  }
+  .ob-coach-copy h2 {
+    font-size: 16px;
+    line-height: 20px;
+    margin: 6px 0 0;
+    grid-column: 1 / -1;
+  }
+  .ob-coach-copy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+  .ob-coach-copy p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .ob-coach-copy .ob-coach-benefit {
+    margin: 0;
+    padding: 0 0 0 10px;
+    border-top: 0;
+    border-left: 1px solid #e8dfd0;
+  }
+  .ob-coach-copy .ob-missing {
+    grid-column: 1 / -1;
+  }
+  .ob-coach-progress {
+    display: none;
+  }
+  .ob-coach-actions {
+    margin-top: 8px;
+  }
+  .ob-coach-actions .ob-button {
+    padding: 8px 12px;
+  }
+  .ob-coach-benefit > span {
+    margin-bottom: 2px;
+    font-size: 9px;
+  }
+}
