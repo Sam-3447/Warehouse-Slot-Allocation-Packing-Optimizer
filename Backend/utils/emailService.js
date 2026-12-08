@@ -1,3 +1,15 @@
+const mailErrorCodes = new Set([
+  'EAUTH',
+  'ETIMEDOUT',
+  'ECONNECTION',
+  'ESOCKET',
+  'EDNS',
+  'ETLS',
+  'EENVELOPE',
+  'EMESSAGE',
+  'ESTREAM',
+  'EPROTOCOL',
+]);
 const escapeHtml = (value) =>
   String(value || '').replace(
     /[&<>"']/g,
@@ -106,6 +118,16 @@ const sendMail = async ({ to, subject, html, text }) => {
 
     return { success: true };
   } catch (error) {
+    // Provider messages can contain credentials or reset links. Log only safe classifications.
+    console.warn('[Account email] Delivery failed.', {
+      code: mailErrorCodes.has(error?.code) ? error.code : 'EMAIL_DELIVERY_FAILED',
+      responseCode:
+        Number.isInteger(error?.responseCode) &&
+        error.responseCode >= 100 &&
+        error.responseCode <= 599
+          ? error.responseCode
+          : undefined,
+    });
     return {
       success: false,
       error: isMailConfigured()

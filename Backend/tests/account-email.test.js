@@ -42,12 +42,17 @@ test('SMTP delivery requires explicit credentials and never substitutes a test m
   process.env.SMTP_PASS = 'test-only-password';
   let settings, outgoing;
   const nodemailer = require('nodemailer');
+  const diagnostic = mock.method(console, 'warn', () => {});
   mock.method(nodemailer, 'createTransport', (config) => {
     settings = config;
     return {
       sendMail: async (message) => {
         outgoing = message;
-        throw new Error('Test transport unavailable');
+        throw Object.assign(new Error('Authentication failed: ' + process.env.SMTP_PASS), {
+          code: 'EAUTH',
+          responseCode: 535,
+          response: 'Provider details containing ' + process.env.SMTP_PASS,
+        });
       },
     };
   });
@@ -67,6 +72,11 @@ test('SMTP delivery requires explicit credentials and never substitutes a test m
   assert.equal(result.success, false);
   assert.equal(fallback.mock.callCount(), 0);
   assert.equal(result.error.includes('test-only-password'), false);
+  assert.deepEqual(diagnostic.mock.calls[0].arguments, [
+    '[Account email] Delivery failed.',
+    { code: 'EAUTH', responseCode: 535 },
+  ]);
+  assert.equal(JSON.stringify(diagnostic.mock.calls).includes(process.env.SMTP_PASS), false);
 });
 
 test('unconfigured or malformed email settings are unavailable instead of reporting delivery', async () => {

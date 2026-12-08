@@ -1,6 +1,7 @@
 const { randomBytes, createHash } = require('crypto');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const { waitUntil } = require('@vercel/functions');
 const Company = require('../models/Company');
 const sessions = require('./accountSessions');
 const email = require('../utils/emailService');
@@ -172,29 +173,31 @@ async function requestReset(address) {
     }
   );
   if (!updated) return generic;
-  // Delivery is best-effort and kept outside the public response's timing path.
-  Promise.resolve(
-    email.sendAccountLink({
-      to: company.email,
-      name: company.contact,
-      purpose: 'reset-password',
-      token: raw,
-    })
-  )
-    .then(async (result) => {
-      if (!result.success)
-        await Company.updateOne(
-          { _id: company._id, passwordResetTokenHash: tokenHash },
-          {
-            $unset: {
-              passwordResetTokenHash: 1,
-              passwordResetExpiresAt: 1,
-              passwordResetSentAt: 1,
-            },
-          }
-        );
-    })
-    .catch(() => console.warn('[Account email] Password-reset delivery failed.'));
+  // Keep delivery and failure cleanup alive on Vercel without delaying the public response.
+  waitUntil(
+    Promise.resolve(
+      email.sendAccountLink({
+        to: company.email,
+        name: company.contact,
+        purpose: 'reset-password',
+        token: raw,
+      })
+    )
+      .then(async (result) => {
+        if (!result.success)
+          await Company.updateOne(
+            { _id: company._id, passwordResetTokenHash: tokenHash },
+            {
+              $unset: {
+                passwordResetTokenHash: 1,
+                passwordResetExpiresAt: 1,
+                passwordResetSentAt: 1,
+              },
+            }
+          );
+      })
+      .catch(() => console.warn('[Account email] Password-reset delivery failed.'))
+  );
   return generic;
 }
 
@@ -215,8 +218,10 @@ async function resetPassword({ token, password, confirmPassword }) {
     { returnDocument: 'after' }
   );
   if (!company) throw httpError(400, 'This reset link is invalid or expired. Request a new one.');
-  Promise.resolve(email.sendPasswordChanged({ to: company.email, name: company.contact })).catch(
-    () => console.warn('[Account email] Password-change notification failed.')
+  waitUntil(
+    Promise.resolve(email.sendPasswordChanged({ to: company.email, name: company.contact })).catch(
+      () => console.warn('[Account email] Password-change notification failed.')
+    )
   );
   return {
     success: true,
