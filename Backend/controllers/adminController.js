@@ -176,7 +176,8 @@ const decideCompany = async (req, res, next) => {
         decidedAt: company.decidedAt,
         decisionNote: company.decisionNote
       },
-      emailSent: Boolean(emailResult),
+      emailSent: Boolean(emailResult && emailResult.success),
+      emailError: emailResult && !emailResult.success ? emailResult.error : null,
       previewUrl: emailResult && emailResult.previewUrl ? emailResult.previewUrl : null
     });
   } catch (error) {
@@ -208,8 +209,63 @@ const getPlatformStats = async (req, res, next) => {
   }
 };
 
+const deletePendingCompany = async (req, res, next) => {
+  try {
+    const identifier = String(req.params.identifier || req.body.identifier || req.body.id || req.body.email || req.query.identifier || '').trim();
+
+    if (!identifier) {
+      return res.status(400).json({
+        success: false,
+        message: 'Company identifier (id or email) is required.'
+      });
+    }
+
+    const query = /^[0-9a-fA-F]{24}$/.test(identifier)
+      ? { _id: identifier }
+      : { email: identifier.toLowerCase() };
+
+    const company = await Company.findOne(query);
+
+    if (!company) {
+      return res.status(404).json({
+        success: false,
+        message: 'Company not found.'
+      });
+    }
+
+    if (!['pending', 'rejected'].includes(company.status)) {
+      return res.status(409).json({
+        success: false,
+        message: 'Only pending or rejected company registrations can be deleted.'
+      });
+    }
+    if (company.warehouses && company.warehouses.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'Cannot delete a company that still has warehouse records.'
+      });
+    }
+
+    await Company.deleteOne({ _id: company._id });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Company registration deleted successfully.',
+      deletedCompany: {
+        id: company._id,
+        name: company.name,
+        email: company.email
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllCompanies,
   decideCompany,
-  getPlatformStats
+  getPlatformStats,
+  deletePendingCompany
+
 };
