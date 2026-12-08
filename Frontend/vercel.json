@@ -1,11 +1,11 @@
 {
-  "version": 2,
-  "cleanUrls": true,
-  "trailingSlash": false,
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/:match*",
-      "destination": "https://optivault-backend.onrender.com/api/:match*"
+      "source": "/((?!api/|assets/|styles/).*)",
+      "destination": "/index.html"
     }
   ]
 }

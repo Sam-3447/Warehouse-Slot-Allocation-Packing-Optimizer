@@ -1,0 +1,92 @@
+.page-state {
+  min-height: 100dvh;
+  padding: 40px 22px;
+  display: grid;
+  place-items: center;
+  background: #f7f5ee;
+  color: #172e38;
+  font:
+    400 14px/1.7 'Inter',
+    sans-serif;
+}
+.page-state-card {
+  width: 100%;
+  max-width: 560px;
+  padding: clamp(24px, 5vw, 44px);
+  background: #fffefb;
+  border: 1px solid #e1e2d9;
+  border-radius: 12px;
+}
+.page-state a {
+  color: inherit;
+}
+.page-state .page-state-brand {
+  display: inline-block;
+  margin-bottom: 30px;
+  text-decoration: none;
+  font:
+    600 24px 'Space Grotesk',
+    sans-serif;
+}
+.page-state-brand span {
+  color: #ad5839;
+}
+.page-state h1 {
+  margin: 0 0 16px;
+  font:
+    500 clamp(26px, 4vw, 34px)/1.2 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.7px;
+}
+.page-state p {
+  margin: 14px 0;
+  color: #626e68;
+  overflow-wrap: anywhere;
+}
+.page-state .page-state-error {
+  padding: 12px 15px;
+  border: 1px solid #e6c9c2;
+  border-radius: 6px;
+  color: #8e4030;
+  background: #fdf2ee;
+}
+.page-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0;
+}
+.page-state-actions > a,
+.page-state-actions > button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #d4d9cf;
+  background: #fffefb;
+  color: #172e38;
+  border-radius: 6px;
+  text-decoration: none;
+  font: inherit;
+}
+.page-state-actions > :first-child {
+  background: #172e38;
+  border-color: #172e38;
+  color: #fffefb;
+}
+.page-state-home {
+  font-size: 12px;
+  text-underline-offset: 3px;
+}
+.page-state a:focus-visible,
+.page-state button:focus-visible {
+  outline: 3px solid #ad58397a;
+  outline-offset: 3px;
+}
+@media (max-width: 400px) {
+  .page-state-actions > a,
+  .page-state-actions > button {
+    width: 100%;
+  }
+}
