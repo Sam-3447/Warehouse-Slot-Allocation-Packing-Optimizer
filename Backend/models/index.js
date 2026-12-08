@@ -7,5 +7,5 @@ module.exports = {
   Company,
   Item,
   Slot,
-  Allocation
+  Allocation,
 };

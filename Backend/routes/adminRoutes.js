@@ -1,13 +1,11 @@
-const express = require('express');
-const router = express.Router();
-const { getAllCompanies, decideCompany, getPlatformStats, deletePendingCompany } = require('../controllers/adminController');
-
-// In development / demo mode, allow console access directly, or with token if provided
-router.get('/companies', getAllCompanies);
-router.post('/companies/decide', decideCompany);
-router.put('/companies/:identifier/decide', decideCompany);
-router.delete('/companies/:identifier', deletePendingCompany);
-router.delete('/companies', deletePendingCompany);
-router.get('/stats', getPlatformStats);
-
+const router = require('express').Router();
+const c = require('../controllers/adminController');
+const { protect, requireRole } = require('../middleware/authMiddleware');
+router.use(protect, requireRole('platform-admin'));
+router.get('/companies', c.getAllCompanies);
+router.get('/warehouses', c.getAllWarehouses);
+router.post('/companies/decide', c.decideCompany);
+router.put('/companies/:identifier/decide', c.decideCompany);
+router.delete('/companies/:identifier', c.deletePendingCompany);
+router.get('/stats', c.getPlatformStats);
 module.exports = router;

@@ -6,53 +6,53 @@ const slotUnitSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      uppercase: true
+      uppercase: true,
     },
     sku: {
       type: String,
       required: true,
       trim: true,
-      uppercase: true
+      uppercase: true,
     },
     name: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     itemId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Item'
+      ref: 'Item',
     },
     dimensions: {
       l: { type: Number, default: 0 },
       w: { type: Number, default: 0 },
-      h: { type: Number, default: 0 }
+      h: { type: Number, default: 0 },
     },
     volume: {
       type: Number,
       required: true,
       min: 0,
-      description: 'Volume of individual unit in litres'
+      description: 'Volume of individual unit in litres',
     },
     weight: {
       type: Number,
       required: true,
       min: 0,
-      description: 'Weight of individual unit in kg'
+      description: 'Weight of individual unit in kg',
     },
     velocity: {
       type: String,
       enum: ['fast', 'medium', 'slow'],
-      default: 'medium'
+      default: 'medium',
     },
     fragile: {
       type: Boolean,
-      default: false
+      default: false,
     },
     addedAt: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
   { _id: true }
 );
@@ -63,87 +63,88 @@ const slotSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Slot identifier code is required (e.g., A-01-1)'],
       trim: true,
-      uppercase: true
+      uppercase: true,
     },
     warehouseId: {
       type: String,
       required: [true, 'Warehouse identifier is required (e.g., WH-MOH)'],
       trim: true,
       uppercase: true,
-      index: true
+      index: true,
     },
     rackId: {
       type: String,
       required: [true, 'Rack ID letter is required (e.g., A)'],
       uppercase: true,
-      trim: true
+      trim: true,
     },
     rackName: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     zone: {
       type: String,
       trim: true,
       default: 'General store',
-      index: true
+      index: true,
     },
     bay: {
       type: Number,
       required: true,
       min: 1,
       max: 20,
-      default: 1
+      default: 1,
     },
     level: {
       type: Number,
       required: true,
       min: 1,
       max: 10,
-      default: 1
+      default: 1,
     },
     distanceFromDock: {
       type: Number,
       required: true,
       min: 1,
       default: 1,
-      description: 'Travel distance from dock doors: 1 = closest (fast-pick), 5 = deepest (reserve)'
+      description:
+        'Travel distance from dock doors: 1 = closest (fast-pick), 5 = deepest (reserve)',
     },
     maxVolume: {
       type: Number,
       required: [true, 'Slot maximum volume capacity in litres is required'],
       min: [1, 'Maximum volume must be greater than 0'],
-      default: 900
+      default: 900,
     },
     maxWeight: {
       type: Number,
       required: [true, 'Slot maximum weight capacity in kilograms is required'],
       min: [1, 'Maximum weight must be greater than 0'],
-      default: 450
+      default: 450,
     },
     currentVolume: {
       type: Number,
       default: 0,
       min: 0,
-      description: 'Current aggregate volume of stored units in litres'
+      description: 'Current aggregate volume of stored units in litres',
     },
     currentWeight: {
       type: Number,
       default: 0,
       min: 0,
-      description: 'Current aggregate weight load in kg'
+      description: 'Current aggregate weight load in kg',
     },
     status: {
       type: String,
       enum: ['vacant', 'occupied', 'congested'],
       default: 'vacant',
-      index: true
+      index: true,
     },
-    units: [slotUnitSchema]
+    units: [slotUnitSchema],
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
@@ -168,22 +169,18 @@ slotSchema.pre('validate', function () {
     this.rackName = `Rack ${this.rackId}`;
   }
   if (!this.maxVolume) {
-    this.maxVolume = (this.rackId >= 'E') ? 1300 : 800;
+    this.maxVolume = this.rackId >= 'E' ? 1300 : 800;
   }
   if (!this.maxWeight) {
-    this.maxWeight = (this.rackId >= 'E') ? 800 : 400;
+    this.maxWeight = this.rackId >= 'E' ? 800 : 400;
   }
 });
 
 // Auto-recalculate currentVolume, currentWeight, and status before saving
 slotSchema.pre('save', function () {
   if (Array.isArray(this.units)) {
-    this.currentVolume = Number(
-      this.units.reduce((acc, u) => acc + (u.volume || 0), 0).toFixed(2)
-    );
-    this.currentWeight = Number(
-      this.units.reduce((acc, u) => acc + (u.weight || 0), 0).toFixed(2)
-    );
+    this.currentVolume = Number(this.units.reduce((acc, u) => acc + (u.volume || 0), 0).toFixed(2));
+    this.currentWeight = Number(this.units.reduce((acc, u) => acc + (u.weight || 0), 0).toFixed(2));
 
     const fillRatio = this.maxVolume > 0 ? this.currentVolume / this.maxVolume : 0;
     if (this.units.length === 0) {
@@ -198,18 +195,24 @@ slotSchema.pre('save', function () {
 
 // Helper virtuals
 slotSchema.virtual('freeVolume').get(function () {
-  const used = this.currentVolume || (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.volume || 0), 0) : 0);
+  const used =
+    this.currentVolume ||
+    (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.volume || 0), 0) : 0);
   return Math.max(0, Number((this.maxVolume - used).toFixed(2)));
 });
 
 slotSchema.virtual('freeWeight').get(function () {
-  const used = this.currentWeight || (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.weight || 0), 0) : 0);
+  const used =
+    this.currentWeight ||
+    (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.weight || 0), 0) : 0);
   return Math.max(0, Number((this.maxWeight - used).toFixed(2)));
 });
 
 slotSchema.virtual('fillPercentage').get(function () {
   if (!this.maxVolume) return 0;
-  const used = this.currentVolume || (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.volume || 0), 0) : 0);
+  const used =
+    this.currentVolume ||
+    (this.units && this.units.length ? this.units.reduce((acc, u) => acc + (u.volume || 0), 0) : 0);
   return Math.min(100, Math.round((used / this.maxVolume) * 100));
 });
 
@@ -224,7 +227,7 @@ slotSchema.methods.acceptsUnit = function (unit) {
   if ((this.currentWeight || 0) + unit.weight > this.maxWeight) {
     return { ok: false, reason: 'Would exceed the slot weight limit' };
   }
-  const hasFragile = this.units.some(u => u.fragile);
+  const hasFragile = this.units.some((u) => u.fragile);
   if (hasFragile) {
     return { ok: false, reason: 'Slot holds a fragile unit' };
   }
