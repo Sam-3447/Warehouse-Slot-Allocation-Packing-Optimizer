@@ -6,12 +6,12 @@ const companySchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, 'Company name is required'],
-      trim: true
+      trim: true,
     },
     contact: {
       type: String,
       required: [true, 'Contact person name is required'],
-      trim: true
+      trim: true,
     },
     email: {
       type: String,
@@ -19,60 +19,72 @@ const companySchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address']
+      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
     },
     password: {
       type: String,
-      required: function() {
+      required: function () {
         return !this.googleId;
       },
-      minlength: [6, 'Password must be at least 6 characters']
+      minlength: [8, 'Password must be at least 8 characters'],
     },
     googleId: {
       type: String,
-      sparse: true
+      sparse: true,
     },
     avatar: {
       type: String,
-      default: ''
+      default: '',
     },
+    authVersion: { type: Number, default: 0, select: false },
+    emailVerificationRequired: { type: Boolean, default: false },
+    emailVerifiedAt: Date,
+    verificationTokenHash: { type: String, select: false },
+    verificationExpiresAt: { type: Date, select: false },
+    verificationSentAt: { type: Date, select: false },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpiresAt: { type: Date, select: false },
+    passwordResetSentAt: { type: Date, select: false },
     requestedWarehouses: {
       type: Number,
       default: 1,
-      min: 1
+      min: 1,
     },
     status: {
       type: String,
       enum: ['pending', 'approved', 'rejected'],
-      default: 'pending'
+      default: 'pending',
     },
     reference: {
       type: String,
-      trim: true
+      trim: true,
     },
     decidedAt: {
-      type: Date
+      type: Date,
     },
     decisionNote: {
       type: String,
-      trim: true
+      trim: true,
     },
     warehouses: [
       {
         id: String,
         name: String,
         city: String,
+        address: String,
         passcode: String,
-        slots: Number
-      }
-    ]
+        slots: Number,
+      },
+    ],
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
 // Hash password before saving
+companySchema.index({ passwordResetTokenHash: 1 }, { sparse: true });
+companySchema.index({ verificationTokenHash: 1 }, { sparse: true });
 companySchema.pre('save', async function () {
   if (!this.password || !this.isModified('password')) {
     return;

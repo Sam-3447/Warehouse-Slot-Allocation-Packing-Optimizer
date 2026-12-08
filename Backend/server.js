@@ -1,107 +1,111 @@
-require('dotenv').config();
+require('./config/env');
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const connectDB = require('./config/db');
-const { initTransporter } = require('./config/nodemailer');
-const authRoutes = require('./routes/authRoutes');
-const adminRoutes = require('./routes/adminRoutes');
-const warehouseRoutes = require('./routes/warehouseRoutes');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
+const prepareAPI = require('./services/startup');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
-
-const app = express();
-
-// Trust proxy for Render / Vercel cloud deployment load balancers
-app.set('trust proxy', 1);
-
-// Connect to MongoDB
-connectDB();
-
-// Initialize SMTP Mailer in background
-initTransporter().catch(err => {
-  console.warn('[SMTP Init Warning]', err.message);
-});
-
-// Configure CORS for Vercel Frontend and Local Development
-const allowedOrigins = [
-  'http://localhost:5001',
-  'http://localhost:3000',
-  'http://127.0.0.1:5001',
-  'http://127.0.0.1:3000',
-  process.env.FRONTEND_URL
-].filter(Boolean);
-
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    // Allow any Vercel domain (*.vercel.app) or explicitly listed origins
-    if (origin.endsWith('.vercel.app') || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    // Allow fallback for other origins
-    return callback(null, true);
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-}));
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Serve frontend static files seamlessly if running monolithic or local
-app.use(express.static(path.join(__dirname, '../Frontend')));
-app.use(express.static(path.join(__dirname)));
-
-// API Root Status
-app.get('/api', (req, res) => {
-  res.status(200).json({
-    name: 'OptiVault Backend Optimization Engine API',
-    status: 'online',
-    version: '1.0.0',
-    endpoints: {
-      health: '/api/health',
-      auth: '/api/auth',
-      admin: '/api/admin',
-      warehouse: '/api/warehouse'
-    }
+function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", 'https://accounts.google.com'],
+          frameSrc: ['https://accounts.google.com'],
+          connectSrc: ["'self'", 'https://accounts.google.com'],
+          styleSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            'https://accounts.google.com',
+            'https://fonts.googleapis.com',
+          ],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'https://lh3.googleusercontent.com'],
+        },
+      },
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    })
+  );
+  const origins = (
+    process.env.FRONTEND_URL ||
+    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5001,http://127.0.0.1:5001'
+  )
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  app.use(
+    cors({
+      origin: (origin, done) => done(null, !origin || origins.includes(origin)),
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Warehouse-Access', 'Idempotency-Key'],
+    })
+  );
+  app.use(express.json({ limit: '256kb' }));
+  app.use(
+    '/api',
+    rateLimit({ windowMs: 60000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false })
+  );
+  app.get('/api', (req, res) =>
+    res.json({ success: true, service: 'OptiVault CE3', version: '3.0.0' })
+  );
+  app.get('/api/health', (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({
+      success: connected,
+      status: connected ? 'healthy' : 'unavailable',
+      database: connected ? 'connected' : 'disconnected',
+    });
   });
-});
-
-// Health check endpoint (Used by Render for automated health monitoring)
-app.get('/api/health', (req, res) => {
-  const dbState = mongoose.connection.readyState;
-  const dbStatusMap = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
-
-  res.status(200).json({
-    status: 'healthy',
-    service: 'OptiVault Backend',
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: Math.floor(process.uptime()),
-    database: dbStatusMap[dbState] || 'unknown'
+  app.use(
+    '/api/auth',
+    rateLimit({
+      windowMs: 15 * 60000,
+      limit: 60,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+    }),
+    require('./routes/authRoutes')
+  );
+  app.use('/api/admin', require('./routes/adminRoutes'));
+  app.use(
+    '/api/warehouse/unlock',
+    rateLimit({ windowMs: 15 * 60000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false })
+  );
+  app.use('/api/warehouse', require('./routes/warehouseRoutes'));
+  app.use('/api/requests', require('./routes/requestRoutes'));
+  app.use('/api', notFound);
+  const frontend = path.resolve(__dirname, '../Frontend/dist');
+  if (process.env.VERCEL !== '1' && fs.existsSync(path.join(frontend, 'index.html'))) {
+    app.use(express.static(frontend));
+    app.get('/{*path}', (req, res) => res.sendFile(path.join(frontend, 'index.html')));
+  }
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}
+const app = createApp();
+if (require.main === module) {
+  (async () => {
+    await prepareAPI();
+    const server = app.listen(process.env.PORT || 5001, '0.0.0.0', () =>
+      console.log('Open OptiVault: http://localhost:' + (process.env.PORT || 5001))
+    );
+    const stop = () =>
+      server.close(async () => {
+        await mongoose.disconnect();
+        process.exit(0);
+      });
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+  })().catch((err) => {
+    console.error(err.message);
+    process.exitCode = 1;
   });
-});
-
-// API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/warehouse', warehouseRoutes);
-
-// Error Handling Middleware
-app.use(notFound);
-app.use(errorHandler);
-
-const PORT = process.env.PORT || 5001;
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`==================================================`);
-  console.log(`  OPTIVAULT SERVER RUNNING ON PORT ${PORT}`);
-  console.log(`  Frontend: http://localhost:${PORT}`);
-  console.log(`  API Auth: http://localhost:${PORT}/api/auth`);
-  console.log(`  API Admin: http://localhost:${PORT}/api/admin`);
-  console.log(`  API Warehouse: http://localhost:${PORT}/api/warehouse/allocate`);
-  console.log(`  API Health: http://localhost:${PORT}/api/health`);
-  console.log(`==================================================`);
-});
-
+}
 module.exports = app;
