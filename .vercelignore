@@ -1,0 +1,17 @@
+.git/
+.vercel/
+node_modules/
+Frontend/node_modules/
+Backend/node_modules/
+Frontend/dist/
+.cache/
+artifacts/
+.agents/
+screenshots/
+docs/
+.env
+.env.*
+Backend/tests/
+Frontend/src/**/*.test.*
+Frontend/src/test-setup.js
+*.log

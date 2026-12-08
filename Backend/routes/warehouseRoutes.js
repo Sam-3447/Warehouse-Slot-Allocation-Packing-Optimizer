@@ -1,46 +1,28 @@
-const express = require('express');
-const router = express.Router();
+const router = require('express').Router();
+const c = require('../controllers/warehouseController');
 const {
-  allocateStock,
-  getWarehouseSlots,
-  getWarehouseAllocations,
-  getWarehouseFull,
-  removeStock,
-  transferStock,
-  resetWarehouse,
-  syncWarehouseState,
-  renameWarehouse,
-  getCompanyWarehouses
-} = require('../controllers/warehouseController');
-
-// CE2 Core Allocation Endpoint: POST /api/warehouse/allocate
-router.post('/allocate', allocateStock);
-
-// Stock transfer between slots
-router.post('/transfer', transferStock);
-
-// Rename warehouse in MongoDB
-router.post('/rename', renameWarehouse);
-
-// Fetch all warehouses for a company
-router.get('/company/:companyName', getCompanyWarehouses);
-
-// Stock removal from slot in MongoDB
-router.post('/remove', removeStock);
-
-// Warehouse reset in MongoDB
-router.post('/reset', resetWarehouse);
-
-// Live state sync to MongoDB
-router.post('/sync', syncWarehouseState);
-
-// Query slots and occupancy for a warehouse
-router.get('/slots/:warehouseId', getWarehouseSlots);
-
-// Query historical allocation records for a warehouse
-router.get('/allocations/:warehouseId', getWarehouseAllocations);
-
-// Fetch full warehouse model directly from MongoDB Atlas
-router.get('/:warehouseId', getWarehouseFull);
-
+  protect,
+  requireRole,
+  authorizeWarehouse,
+  requireUnlock,
+} = require('../middleware/authMiddleware');
+router.use(protect);
+router.get('/company/:companyName', c.getCompanyWarehouses);
+router.post('/unlock', requireRole('supervisor'), authorizeWarehouse, c.unlockWarehouse);
+router.post('/rename', requireRole('company-admin'), authorizeWarehouse, c.renameWarehouse);
+for (const [path, handler] of [
+  ['allocate', c.allocateStock],
+  ['remove', c.removeStock],
+  ['transfer', c.transferStock],
+  ['reset', c.resetWarehouse],
+])
+  router.post('/' + path, requireRole('supervisor'), authorizeWarehouse, requireUnlock, handler);
+router.get('/slots/:warehouseId', authorizeWarehouse, requireUnlock, c.getWarehouseSlots);
+router.get(
+  '/allocations/:warehouseId',
+  authorizeWarehouse,
+  requireUnlock,
+  c.getWarehouseAllocations
+);
+router.get('/:warehouseId', authorizeWarehouse, requireUnlock, c.getWarehouseFull);
 module.exports = router;

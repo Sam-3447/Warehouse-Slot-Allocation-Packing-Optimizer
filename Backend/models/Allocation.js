@@ -6,63 +6,63 @@ const placedUnitSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      uppercase: true
+      uppercase: true,
     },
     sku: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     name: {
       type: String,
-      default: ''
+      default: '',
     },
     slotId: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     rackId: {
       type: String,
-      default: ''
+      default: '',
     },
     rackName: {
       type: String,
-      default: ''
+      default: '',
     },
     zone: {
       type: String,
-      default: ''
+      default: '',
     },
     distanceFromDock: {
       type: Number,
-      default: 1
+      default: 1,
     },
     volume: {
       type: Number,
-      required: true
+      required: true,
     },
     weight: {
       type: Number,
-      required: true
+      required: true,
     },
     ruleApplied: {
       type: String,
       enum: ['Velocity', 'Tightest fit', 'Fallback', 'Manual Transfer'],
-      default: 'Tightest fit'
+      default: 'Tightest fit',
     },
     explanation: {
       type: String,
-      default: ''
+      default: '',
     },
     queuePosition: {
       type: Number,
-      default: 1
+      default: 1,
     },
     placedAt: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
   { _id: false }
 );
@@ -72,33 +72,33 @@ const rejectedUnitSchema = new mongoose.Schema(
     unitRef: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     sku: {
       type: String,
-      required: true
+      required: true,
     },
     name: {
       type: String,
-      default: ''
+      default: '',
     },
     reason: {
       type: String,
       required: true,
-      default: 'No slot available'
+      default: 'No slot available',
     },
     volume: {
       type: Number,
-      required: true
+      required: true,
     },
     weight: {
       type: Number,
-      required: true
+      required: true,
     },
     queuePosition: {
       type: Number,
-      default: 1
-    }
+      default: 1,
+    },
   },
   { _id: false }
 );
@@ -111,24 +111,24 @@ const allocationSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       uppercase: true,
-      index: true
+      index: true,
     },
     warehouseId: {
       type: String,
       required: [true, 'Warehouse identifier is required (e.g., WH-MOH)'],
       trim: true,
       uppercase: true,
-      index: true
+      index: true,
     },
     company: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',
-      index: true
+      index: true,
     },
     companyName: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     batchInput: {
       sku: { type: String, required: true, trim: true },
@@ -140,50 +140,50 @@ const allocationSchema = new mongoose.Schema(
       volumePerUnit: { type: Number, required: true },
       weightPerUnit: { type: Number, required: true },
       velocity: { type: String, enum: ['fast', 'medium', 'slow'], default: 'medium' },
-      fragile: { type: Boolean, default: false }
+      fragile: { type: Boolean, default: false },
     },
     placedUnits: [placedUnitSchema],
     rejectedUnits: [rejectedUnitSchema],
     summary: {
       requestedQty: {
         type: Number,
-        default: 0
+        default: 0,
       },
       placedQty: {
         type: Number,
-        default: 0
+        default: 0,
       },
       rejectedQty: {
         type: Number,
-        default: 0
+        default: 0,
       },
       totalVolumePlaced: {
         type: Number,
-        default: 0
+        default: 0,
       },
       totalWeightPlaced: {
         type: Number,
-        default: 0
+        default: 0,
       },
       status: {
         type: String,
         enum: ['full', 'partial', 'failed'],
-        default: 'full'
-      }
+        default: 'full',
+      },
     },
     performedBy: {
       email: {
         type: String,
-        default: 'supervisor@optivault.internal'
+        default: 'supervisor@optivault.internal',
       },
       role: {
         type: String,
-        default: 'supervisor'
-      }
-    }
+        default: 'supervisor',
+      },
+    },
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
@@ -191,7 +191,7 @@ const allocationSchema = new mongoose.Schema(
 allocationSchema.pre('validate', function () {
   const placed = this.placedUnits ? this.placedUnits.length : 0;
   const rejected = this.rejectedUnits ? this.rejectedUnits.length : 0;
-  const requested = (this.batchInput && this.batchInput.quantity) || (placed + rejected);
+  const requested = (this.batchInput && this.batchInput.quantity) || placed + rejected;
 
   this.summary = this.summary || {};
   this.summary.requestedQty = requested;

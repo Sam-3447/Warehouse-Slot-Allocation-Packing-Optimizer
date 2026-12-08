@@ -1,12 +1,37 @@
 {
-  "name": "optivault",
-  "version": "1.0.0",
-  "description": "OptiVault — Warehouse Slot Allocation & Packing Optimizer",
+  "name": "optivault-ce3",
+  "version": "3.0.0",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "npm run dev --workspace Frontend",
+    "dev:backend": "node --watch Backend/server.js",
+    "build": "npm run build --workspace Frontend",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "start": "node Backend/server.js",
-    "dev": "nodemon Backend/server.js",
-    "test": "node Backend/scripts/test-workflow.js",
-    "db:view": "node Backend/scripts/view-db.js",
-    "db:seed": "node Backend/scripts/seed-warehouse.js"
+    "test": "node --test Backend/tests/*.test.js",
+    "test:ui": "npm run test --workspace Frontend",
+    "db:seed": "node Backend/scripts/seed-warehouse.js",
+    "db:audit": "node Backend/scripts/audit-ownership.js",
+    "demo": "npm run build && node scripts/preview.cjs",
+    "format": "prettier --write \"Frontend/src/**/*.{js,jsx,css}\" \"Backend/**/*.js\" \"api/**/*.js\" \"scripts/*.{mjs,cjs}\" Frontend/vite.config.js *.json Frontend/*.json Backend/package.json",
+    "format:check": "prettier --check \"Frontend/src/**/*.{js,jsx,css}\" \"Backend/**/*.js\" \"api/**/*.js\" \"scripts/*.{mjs,cjs}\" Frontend/vite.config.js *.json Frontend/*.json Backend/package.json"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "disablePostinstall": true,
+      "downloadDir": "./.cache/mongodb-binaries",
+      "version": "8.2.1"
+    }
   }
 }

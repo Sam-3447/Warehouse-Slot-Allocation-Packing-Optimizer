@@ -8,75 +8,75 @@ const itemSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       uppercase: true,
-      index: true
+      index: true,
     },
     name: {
       type: String,
       required: [true, 'Item name is required'],
-      trim: true
+      trim: true,
     },
     description: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     length: {
       type: Number,
       required: [true, 'Length in cm is required'],
-      min: [1, 'Length must be at least 1 cm']
+      min: [1, 'Length must be at least 1 cm'],
     },
     width: {
       type: Number,
       required: [true, 'Width in cm is required'],
-      min: [1, 'Width must be at least 1 cm']
+      min: [1, 'Width must be at least 1 cm'],
     },
     height: {
       type: Number,
       required: [true, 'Height in cm is required'],
-      min: [1, 'Height must be at least 1 cm']
+      min: [1, 'Height must be at least 1 cm'],
     },
     volume: {
       type: Number,
       min: 0,
-      description: 'Volume in litres (L)'
+      description: 'Volume in litres (L)',
     },
     weight: {
       type: Number,
       required: [true, 'Weight in kg is required'],
-      min: [0.01, 'Weight must be at least 0.01 kg']
+      min: [0.01, 'Weight must be at least 0.01 kg'],
     },
     velocity: {
       type: String,
       enum: {
         values: ['fast', 'medium', 'slow'],
-        message: 'Velocity must be fast, medium, or slow'
+        message: 'Velocity must be fast, medium, or slow',
       },
       default: 'medium',
       required: [true, 'Picking velocity rating is required'],
-      index: true
+      index: true,
     },
     fragile: {
       type: Boolean,
-      default: false
+      default: false,
     },
     category: {
       type: String,
       trim: true,
-      default: 'General'
+      default: 'General',
     },
     company: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',
-      index: true
+      index: true,
     },
     companyName: {
       type: String,
       trim: true,
-      default: ''
-    }
+      default: '',
+    },
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
