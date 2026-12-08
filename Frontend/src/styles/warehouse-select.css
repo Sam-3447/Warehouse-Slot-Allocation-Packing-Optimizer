@@ -1,0 +1,231 @@
+.warehouse-selection * {
+  font-family: inherit;
+}
+.warehouse-selection .cw-header {
+  display: block;
+  padding: 0;
+  background: #fffdf9;
+  color: var(--cw-ink);
+  border-bottom: 1px solid var(--cw-line);
+}
+.warehouse-selection .cw-main {
+  display: block;
+  width: 100%;
+  max-width: 1440px;
+  padding: 30px 40px 65px;
+}
+.warehouse-selection .cw-titlebar h1 {
+  font:
+    500 clamp(30px, 3vw, 42px)/1.15 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -1.5px;
+}
+.warehouse-selection .cw-titlebar {
+  margin-bottom: 28px;
+}
+.warehouse-selection .cw-account > button {
+  color: var(--cw-ink);
+}
+.warehouse-selection .ws-context {
+  overflow-wrap: anywhere;
+}
+.ws-context > strong {
+  color: var(--cw-ink);
+  font-weight: 500;
+}
+.ws-directory {
+  margin-top: 32px;
+}
+.ws-return-note {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  margin-bottom: 22px;
+  border: 1px solid #d7ddcc;
+  background: #ecf0e4;
+  border-radius: 8px;
+}
+.ws-return-note > svg {
+  flex-shrink: 0;
+  color: var(--cw-sage);
+}
+.ws-return-note > div {
+  min-width: 0;
+}
+.ws-return-note strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.ws-return-note p {
+  color: var(--cw-muted);
+  font-size: 11px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.ws-return-note > button {
+  margin-left: auto;
+}
+.warehouse-selection .ws-requested {
+  border-color: #8ca38a;
+  box-shadow: 0 0 0 1px #8ca38a38;
+}
+.cw-badge.ws-locked {
+  color: #736b58;
+  background: #f1eee5;
+  border-color: #e4ded0;
+}
+.ws-card-help {
+  color: var(--cw-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 16px 0 17px !important;
+}
+.ws-open {
+  margin-top: auto;
+  width: 100%;
+  justify-content: flex-start;
+}
+.ws-open > span {
+  margin-left: auto;
+}
+.warehouse-selection .react-dialog.ws-pass-modal {
+  max-width: 480px;
+}
+.ws-pass-modal .dialog-heading h2 {
+  overflow-wrap: anywhere;
+}
+.ws-pass-modal .cw-selected-site {
+  margin-bottom: 20px;
+}
+.ws-pass-intro {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--cw-muted);
+}
+.ws-pass-form {
+  margin-top: 21px;
+}
+.ws-pass-form > label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cw-ink);
+}
+.ws-code-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccd2c3;
+  border-radius: 7px;
+  background: var(--cw-paper);
+}
+.warehouse-selection .ws-pass-modal .ws-code-input input {
+  min-height: 54px;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cw-ink);
+  font:
+    400 21px 'JetBrains Mono',
+    monospace;
+  letter-spacing: 4px;
+  padding: 13px 16px;
+  border-radius: 7px;
+}
+.ws-code-input > button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border: 0;
+  background: transparent;
+  color: var(--cw-muted);
+  border-radius: 5px;
+  margin-right: 4px;
+}
+.ws-field-help {
+  color: var(--cw-muted);
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 10px !important;
+}
+.ws-unlock-notice {
+  margin: 15px 0 !important;
+  padding: 13px;
+  background: #f5ecdb;
+  color: #94673c;
+  border: 1px solid #e8dac0;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.ws-checking {
+  padding: 10px 0;
+  color: var(--cw-muted);
+  font-size: 13px;
+}
+.ws-access-retry {
+  font-size: 12px;
+  color: var(--cw-muted);
+}
+.ws-access-retry > button {
+  margin-top: 15px;
+  padding: 7px 0;
+  background: none;
+  border: 0;
+  color: var(--cw-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+}
+@media (max-width: 1150px) {
+  .warehouse-selection .cw-main {
+    padding-inline: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .warehouse-selection .cw-main {
+    padding: 23px 22px 45px;
+  }
+  .warehouse-selection .cw-header-inner {
+    flex-wrap: nowrap;
+  }
+  .ws-return-note {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 540px) {
+  .warehouse-selection .cw-titlebar h1 {
+    font-size: 33px;
+    letter-spacing: -1px;
+  }
+  .warehouse-selection .cw-header-inner {
+    padding-block: 17px;
+  }
+  .ws-return-note {
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .ws-return-note > div {
+    flex: 1;
+  }
+  .ws-return-note > button {
+    margin-left: 29px;
+    min-height: 38px;
+  }
+  .warehouse-selection .ws-pass-modal .dialog-footer {
+    flex-wrap: wrap;
+  }
+  .warehouse-selection .ws-pass-modal .dialog-footer .cw-button {
+    flex: 1 1 auto;
+  }
+  .ws-card-help {
+    font-size: 11px;
+  }
+}
