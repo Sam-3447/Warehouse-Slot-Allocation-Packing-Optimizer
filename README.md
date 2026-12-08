@@ -1,179 +1,575 @@
-# OptiVault — CE3 React migration
+# OptiVault
 
-OptiVault now has a React 19 frontend, React Router navigation, Vite builds, and an Express/MongoDB API. The retired CE2 source archive has been removed; development uses the active Backend and Frontend folders.
+### Your warehouse. In good order.
 
-The classroom version includes company onboarding and approval, account recovery, company and platform dashboards, warehouse selection, stock receiving/picking/relocation, capacity checks, reports, interactive 3D inspection and optional OptiBot spotlight guidance. Companies manage their own warehouses. Individual staff accounts, warehouse simulation and AI chat remain future enhancements.
+**OptiVault is a B2B warehouse management application built with React, Node.js, Express, and MongoDB.** It connects company onboarding, warehouse access, stock allocation, inventory movement, reporting, and visual inspection in one workspace.
 
-## Run the complete local demonstration
+Each client company manages its own warehouses. Company administrators oversee facilities, supervisors handle stock operations, and platform administrators review applications and warehouse requests.
 
-Requires Node.js 22.12 or newer.
+[Live website](https://optivault-warehouse.vercel.app) · [GitHub repository](https://github.com/Sakshamv511/OptiVault) · [Local setup](#local-setup) · [Screenshot walkthrough](#screenshot-walkthrough) · [Handled edge cases](#handled-edge-cases)
 
-```powershell
-npm ci
-npm run demo
+![OptiVault React landing page with its illustrated warehouse](FE/screenshots/current/01-landing.png)
+
+## Contents
+
+- [Why OptiVault](#why-optivault)
+- [Features](#features)
+- [Roles and permissions](#roles-and-permissions)
+- [Application flow](#application-flow)
+- [Screenshot walkthrough](#screenshot-walkthrough)
+- [How stock allocation works](#how-stock-allocation-works)
+- [Architecture and technology](#architecture-and-technology)
+- [Repository structure](#repository-structure)
+- [Local setup](#local-setup)
+- [API overview](#api-overview)
+- [Handled edge cases](#handled-edge-cases)
+- [Testing and verification](#testing-and-verification)
+- [Vercel deployment](#vercel-deployment)
+- [Current scope](#current-scope)
+- [Team](#team)
+
+## Why OptiVault
+
+Warehouse teams need to know **what is stored, where it is stored, whether more stock can fit, and what changed**. Separate spreadsheets and disconnected screens make those questions harder to answer.
+
+OptiVault brings these decisions together:
+
+- Find inventory by warehouse, rack, slot, SKU, or product name.
+- Allocate incoming stock using volume, weight, fragility, and picking velocity.
+- Keep stock that cannot fit visible in a persistent waiting queue.
+- Record picks and relocations without losing the stock's identity or history.
+- Compare capacity and review inventory through floor, report, and 3D views.
+- Help supervisors learn important operations through the optional OptiBot guide.
+
+The project evolved from a vanilla JavaScript application into a React frontend with an MVC backend. This repository retains the earlier evaluation submissions alongside the current application.
+
+## Features
+
+| Area | Implemented functionality | Purpose |
+| --- | --- | --- |
+| Public website | Warehouse illustration, animation controls, scrolling transitions, responsive navigation, expandable FAQs | Introduces the product and leads visitors into registration or sign-in |
+| Company onboarding | Registration, private application status, email verification when configured, approval and rejection notes | Gives new companies a clear route into the platform |
+| Account access | Role-based sign-in, remember-device option, logout, password recovery, optional Google sign-in | Controls access and supports account recovery |
+| Company workspace | Facility directory, search, filters, sorting, capacity summaries, passcode visibility, facility renaming, warehouse requests | Gives owners an overview of their company's facilities |
+| Platform console | Company reviews, warehouse request decisions, review notes, cross-company warehouse directory | Supports platform administration |
+| Warehouse access | Company-scoped warehouse list and server-validated supervisor passcodes | Opens the correct operational workspace |
+| Floor plan | Rack and slot occupancy, stock search, capacity filters, slot inspector | Connects stock records to storage locations |
+| Stock operations | Receive and allocate, pick, relocate, waiting-stock recovery, confirmed operation results | Maintains quantities and locations |
+| Optimizer | Rules-based findings for capacity pressure, fragility, pick proximity, and waiting stock | Helps supervisors identify issues to inspect |
+| Reports | Inventory, capacity by rack or zone, movement history, filtered CSV export | Supports stock checks and operational review |
+| 3D inspection | Schematic racks, slot inspection, search, rack selection, anchored hover information, orbit, zoom, spin, camera presets | Makes warehouse layout and occupancy easier to explore |
+| OptiBot | Optional floating bot, spotlight walkthroughs, section help, next/back navigation, operational benefits | Explains important actions in context |
+
+## Roles and permissions
+
+| Action | Platform administrator | Company administrator | Supervisor |
+| --- | --- | --- | --- |
+| Review company applications | Yes | No | No |
+| Approve or reject warehouse requests | Yes | No | No |
+| View warehouse directory | All approved companies | Own company | Own company |
+| Rename facilities and submit warehouse requests | No | Yes | No |
+| View supervisor passcodes | Authorized administration views | Own company's facilities | Not included in warehouse list responses |
+| Inspect floor plan, 3D view, and reports | Read-only oversight | Read-only oversight | Yes, after warehouse unlock |
+| Receive, pick, relocate, or reset inventory | No | No | Yes, after warehouse unlock |
+| Use warehouse OptiBot guidance | No | No | Yes |
+
+These permissions are checked by the API as well as the interface. Changing a URL does not grant access to another company's warehouse.
+
+**Account model:** the current classroom version uses a company account with Company Admin or Supervisor selected at sign-in. Separate employee accounts, invitations, and per-person role assignment are outside the current implementation. The platform administrator uses separately configured credentials.
+
+## Application flow
+
+```mermaid
+flowchart TD
+    A[Landing page] --> B[Register company]
+    B --> C[Private application status]
+    C --> D[Verify email when required]
+    D --> E[Platform reviews company application]
+    E -->|Approved and verification complete| F[Company workspace]
+    E -->|Rejected| G[Read review notes]
+    F --> H[Manage facilities and warehouse requests]
+    F --> I[Company account signs in as Supervisor]
+    I --> J[Choose warehouse and enter passcode]
+    J --> K[Warehouse floor]
+    K --> L[Receive, pick, or relocate stock]
+    K --> M[Optimizer and reports]
+    K --> N[3D inspection]
+    K --> O[Optional OptiBot guidance]
 ```
 
-Open http://127.0.0.1:5011. The terminal prints temporary warehouse passcodes.
+1. **Visitor:** explore the landing page, then create a company account.
+2. **Applicant:** check application status and verify the registration email if verification is required.
+3. **Platform administrator:** review the application and approve or reject it with a review note.
+4. **Company administrator:** view facilities, reveal the relevant supervisor passcode, rename facilities, or submit warehouse requests.
+5. **Supervisor:** sign in, select a company warehouse, and unlock it with its passcode.
+6. **Warehouse operations:** inspect capacity, receive stock, pick or relocate units, review findings, and export reports.
 
-| Demo role | Email | Password |
-| --- | --- | --- |
-| Platform admin | admin@ce3.test | CE3-Demo-Admin-2026! |
-| Company admin / supervisor | company@ce3.test | CE3-Demo-Company-2026! |
+Email verification proves ownership of an address; platform approval authorizes the company. Completing one does not replace the other.
 
-These accounts exist only in the disposable demonstration database. The demo never connects to the database in your `.env`. Stop it with Ctrl+C; all demo records are temporary. Its first run downloads MongoDB 8.2.1 (approximately 778 MB on Windows) into `.cache`. Normal development/production uses your installed MongoDB or Atlas instead.
+## Screenshot walkthrough
 
-## Develop against your database
+The following screenshots show the **current React application** using disposable sample companies and stock. They do not expose production records, credentials, or real warehouse passcodes. External email and Google providers are disabled in this local screenshot fixture. The landing illustration is an explanatory animation, not live stock data.
 
-1. Copy `.env.example` to `.env` in the project root.
-2. Supply a MongoDB Atlas URI or a local MongoDB **replica set** URI. Standalone MongoDB does not support the required transactions.
-3. Generate a JWT secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
-4. Configure a platform-admin email and password (at least 12 characters). No default admin password exists.
-5. Run `npm run dev`. React is at http://localhost:5173; the API is at http://localhost:5001. Vite proxies API calls automatically.
-6. Register a company, approve it from the platform console, and sign in with the company account. Supervisors enter a warehouse passcode; company admins can read it in their ledger.
+### 1. Register a company
 
-`npm run dev:frontend` and `npm run dev:backend` run the services separately. Environment variables are loaded from the project root regardless of the command's working directory.
+From **Create account**, submit company details, a contact person, an email address, matching passwords, and the requested warehouse count.
 
-## Production build
+![Company registration in the current React interface](FE/screenshots/current/02-company-registration.png)
+
+### 2. Follow the application status
+
+The applicant receives a restricted status view. It shows the review state and the next action without granting access to warehouse operations.
+
+![Private company application status while awaiting review](FE/screenshots/current/03-application-status.png)
+
+### 3. Review applications in the platform console
+
+The platform administrator reviews company applications and warehouse requests. Approved companies receive provisioned warehouses; rejected applications can include an explanation.
+
+![Platform administrator company application review queue](FE/screenshots/current/04-platform-console.png)
+
+### 4. Oversee the company's warehouses
+
+The company dashboard combines facility counts, capacity-weighted utilization, empty slots, waiting stock, and warehouse requests. Each facility links to read-only inspection and its management actions.
+
+![Company dashboard with two warehouses and their operational summaries](FE/screenshots/current/05-company-dashboard.png)
+
+### 5. Choose and unlock a warehouse
+
+Supervisors search their company's warehouses, select a facility, and enter its passcode. The server validates the passcode and returns a warehouse-specific grant lasting up to four hours.
+
+![Supervisor warehouse directory with search and capacity filters](FE/screenshots/current/07-warehouse-picker.png)
+
+<details>
+<summary>View supervisor sign-in and warehouse unlock</summary>
+
+![Supervisor selected on the company account sign-in page](FE/screenshots/current/06-supervisor-signin.png)
+
+![Warehouse-specific supervisor passcode dialog](FE/screenshots/current/08-warehouse-unlock.png)
+
+</details>
+
+### 6. Inspect the floor and individual slots
+
+Start with utilization, empty locations, stored units, and waiting units. Search for a SKU or slot, filter by rack or capacity, then open a location to inspect its contents and storage limits.
+
+![Warehouse floor showing capacity totals and storage slots](FE/screenshots/current/09-warehouse-floor.png)
+
+<details>
+<summary>View the slot inspector</summary>
+
+The inspector groups stock by SKU, shows volume and weight separately, and lets an authorized supervisor pick or relocate stock.
+
+![Slot inspector with stock, capacity, and movement actions](FE/screenshots/current/11-slot-inspector.png)
+
+</details>
+
+### 7. Receive, pick, and relocate stock
+
+**Stock In / Out** records incoming stock and its storage requirements. Receiving places compatible units and keeps the remainder waiting. Picking removes selected units; relocation changes their location within the warehouse.
+
+![Stock receiving and movement workspace](FE/screenshots/current/10-stock-operations.png)
+
+### 8. Review findings and reports
+
+The optimizer explains operational findings and links them to the relevant stock. Reports show inventory, capacity, and recorded movements, with filters and CSV export.
+
+![Warehouse optimizer findings based on current stock and capacity](FE/screenshots/current/12-optimizer.png)
+
+<details>
+<summary>View inventory and movement reports</summary>
+
+![Inventory report grouping products by storage location](FE/screenshots/current/13-inventory-report.png)
+
+![Recorded stock movements with history filters](FE/screenshots/current/14-movement-history.png)
+
+</details>
+
+### 9. Explore the warehouse in 3D
+
+Use the schematic 3D map to orient yourself, focus on a rack, search for stock, and inspect a slot. Camera presets, drag controls, zoom, and spinning support visual inspection.
+
+![Interactive 3D warehouse view with racks and camera controls](FE/screenshots/current/15-warehouse-3d.png)
+
+### 10. Ask OptiBot for a guided walkthrough
+
+The floating bot highlights one important feature at a time. Each step explains **what the feature does and how it helps the warehouse**. The supervisor can move forward, go back, close the guide, or choose help for a particular section.
+
+![OptiBot spotlight walkthrough highlighting warehouse capacity](FE/screenshots/current/16-optibot-guide.png)
+
+## How stock allocation works
+
+OptiVault uses a **rules-based allocation heuristic**. It does not call an AI model to choose storage positions.
+
+1. Validate the SKU, item name, quantity, dimensions, weight, velocity, and fragility flag.
+2. Convert dimensions in centimetres into volume in litres:
+
+   ```text
+   Volume in litres = length × width × height / 1000
+   ```
+
+3. Expand the receipt into individually identified units and process larger units first.
+4. Exclude slots that would exceed volume or weight capacity, or violate fragility rules.
+5. Rank compatible locations by picking velocity: fast stock prefers the dock, slow stock prefers farther locations, and medium stock prefers the middle of the available dock ranks.
+6. Within the velocity ranking, prefer tighter remaining volume fit, then use slot ID for a stable tie-break.
+7. Persist placed units and keep units that cannot fit in the waiting queue.
+8. After a pick or relocation, retry waiting units against the newly available space.
+
+**Example:** a carton measuring `60 × 40 × 35 cm` occupies `84 L`. Nine such cartons occupy `756 L`; a tenth would exceed an `800 L` slot even if the weight limit still allows it.
+
+Fragile units require dedicated empty slots. Free volume alone is insufficient when the weight or fragility constraints prevent placement. The system checks volume rather than testing every physical orientation of a box.
+
+## Architecture and technology
+
+```mermaid
+flowchart LR
+    U[Browser] --> R[React pages and components]
+    R --> A[API client and session context]
+    A --> V[Vercel /api entry]
+    V --> E[Express routes and middleware]
+    E --> C[MVC controllers]
+    C --> S[Account, inventory, packing, and provisioning services]
+    S --> M[Mongoose models]
+    M --> DB[(MongoDB Atlas)]
+    S --> MAIL[SMTP or configured email relay]
+```
+
+For local development, Vite proxies `/api` requests to Express. For production, Vercel serves the built React assets and routes API requests to the Express handler. MongoDB remains an external database.
+
+| Layer | Technology and responsibility |
+| --- | --- |
+| Interface | React 19, reusable components, hooks, controlled forms, conditional rendering |
+| Navigation | React Router, protected routes, URL-based filters and return navigation |
+| Styling and visuals | CSS, responsive layouts, CSS 3D transforms, SVG warehouse illustration |
+| Client data | Fetch API, authentication context, loading/error states, action refresh and polling |
+| API | Node.js, Express 5, MVC structure with a service layer |
+| Persistence | MongoDB, Mongoose, transactions, indexed records |
+| Authentication | JWT, bcrypt password hashing, revocable sessions, warehouse access grants |
+| Email | Nodemailer SMTP or the configured relay; Vercel background-task retention for recovery delivery |
+| Verification | Node test runner, Supertest, disposable MongoDB replica sets, Vitest, React Testing Library |
+| Hosting | Vercel frontend and API; MongoDB Atlas storage |
+
+### Main data records
+
+| Record | Stores |
+| --- | --- |
+| `Company` | Company profile, approval state, password hash, verification state, embedded facility details |
+| `Slot` | Warehouse location, storage limits, stored units, current volume and weight |
+| `WarehouseState` | Waiting units, recent activity, and a revision used to serialize stock transactions |
+| `Movement` | Operation identity, request hash, actor email, and saved operation result |
+| `WarehouseRequest` | Facility addition/removal request, submitted details, status, and review notes |
+| `AuthSession` | Session metadata used for expiry and revocation |
+| `Allocation` | Preserved earlier allocation history |
+
+## Repository structure
+
+```text
+OptiVault/
+├── CE1/                         # First evaluation: original website and storage API
+├── CE2/                         # Second evaluation: MVC backend submission
+├── FE/                          # Current React application and supporting API
+│   ├── Frontend/
+│   │   ├── public/styles/       # Shared styles retained during React migration
+│   │   ├── src/
+│   │   │   ├── pages/           # Landing, authentication, portals, warehouse screens
+│   │   │   ├── components/      # Floor, forms, 3D view, reports, OptiBot
+│   │   │   ├── lib/             # API, authentication, inventory, CSV, camera helpers
+│   │   │   ├── styles/          # Current interface styles
+│   │   │   ├── App.jsx          # Routes and access gates
+│   │   │   └── main.jsx         # React entry
+│   │   └── vite.config.js
+│   ├── Backend/
+│   │   ├── config/             # Environment and database connection
+│   │   ├── controllers/        # HTTP request handling
+│   │   ├── middleware/         # Authentication, ownership, roles, errors
+│   │   ├── models/             # Mongoose schemas
+│   │   ├── routes/             # API endpoints
+│   │   ├── services/           # Business rules and transactional operations
+│   │   ├── utils/              # Email and HTTP error helpers
+│   │   ├── tests/              # Backend regression tests
+│   │   └── server.js
+│   ├── api/index.js            # Vercel serverless entry
+│   ├── scripts/                # Development, build, isolated demonstration
+│   ├── .env.example            # Configuration template; contains no live credentials
+│   ├── package.json            # Shared workspace commands
+│   ├── package-lock.json
+│   └── vercel.json
+├── FE/screenshots/current/        # Current React walkthrough screenshots
+├── .gitignore
+└── README.md
+```
+
+**Run and deploy the current project from `FE`.** CE1 and CE2 are retained for evaluation history.
+
+Useful starting points: [React routes](FE/Frontend/src/App.jsx), [warehouse screen](FE/Frontend/src/pages/Warehouse.jsx), [Express entry](FE/Backend/server.js), [packing rules](FE/Backend/services/packing.js), [inventory transactions](FE/Backend/services/inventory.js), [authorization middleware](FE/Backend/middleware/authMiddleware.js), and [OptiBot lessons](FE/Frontend/src/lib/optibot.js).
+
+## Local setup
+
+### Requirements
+
+- Node.js **22.12 or newer** and npm; Node.js 24 is used for the deployed project.
+- MongoDB Atlas or a local MongoDB **replica set**. Standalone MongoDB cannot run the stock transactions.
+- SMTP or an email relay if testing verification and password recovery.
+
+### 1. Install the application
+
+From the repository root:
+
+```powershell
+cd FE
+npm ci
+Copy-Item .env.example .env
+```
+
+### 2. Configure `FE/.env`
+
+Fill the values in your private `.env` file. `.env.example` remains the shareable template.
+
+| Variable | What to configure |
+| --- | --- |
+| `MONGODB_URI` | Atlas connection URI including the intended database name, or a local replica-set URI |
+| `PORT` | API port, normally `5001` |
+| `JWT_SECRET` | Random signing secret of at least 32 characters |
+| `JWT_EXPIRES_IN` | Token expiry setting, such as `7d` |
+| `FRONTEND_URL` | Exact allowed frontend origins; local Vite normally uses `http://127.0.0.1:5173` and `http://localhost:5173` |
+| `PUBLIC_APP_URL` | One application origin used in emails; use `http://127.0.0.1:5173` while using Vite, or `http://localhost:5001` for the built local server |
+| `PLATFORM_ADMIN_EMAIL` | Your chosen platform administrator address |
+| `PLATFORM_ADMIN_PASSWORD` | Your chosen platform password, at least 12 characters |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server settings; Gmail commonly uses `smtp.gmail.com`, `587`, and `false` |
+| `SMTP_USER`, `SMTP_PASS` | Sender address and its provider-approved SMTP credential; Gmail uses an app password |
+| `EMAIL_FROM` | Sender identity, for example `"OptiVault Platform" <sender@example.com>` |
+| `EMAIL_RELAY_URL`, `EMAIL_RELAY_SECRET` | Optional alternative to SMTP; the relay takes priority when configured |
+| `GOOGLE_CLIENT_ID` | Optional Google Identity client ID with matching authorized origins |
+
+Generate a signing secret locally:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Never commit `.env`, database passwords, SMTP credentials, JWT signing secrets, or account recovery links. The normal application has no published default administrator password.
+
+### 3. Start development
+
+```powershell
+npm run dev
+```
+
+- **React:** http://127.0.0.1:5173
+- **API health:** http://localhost:5001/api/health
+
+Vite proxies API calls automatically. To run the two processes separately, use `npm run dev:frontend` and `npm run dev:backend` in separate terminals inside `FE`.
+
+### 4. Run the built application
 
 ```powershell
 npm run build
 npm start
 ```
 
-Express serves **only** `Frontend/dist`. React handles page navigation and deep links. Backend source is not public. Set `FRONTEND_URL` to the exact public origin (or a comma-separated origin list) for CORS. Set `PUBLIC_APP_URL` to the single public application URL used in account emails.
+Open **http://localhost:5001**. Express serves the built React application from `Frontend/dist`.
 
-## Deploy the complete project on Vercel
+### Optional isolated demonstration
 
-The repository-root `vercel.json` deploys React and Express together under one domain. React assets are served directly by Vercel; `/api` and `/api/...` requests use `api/index.js`, which prepares the existing Express application and its MongoDB connection before serving requests. Connections and required model indexes are reused by warm function instances. Failed initialization can retry on a later request. The database remains in MongoDB Atlas.
+`npm run demo` uses a disposable database and prints temporary demonstration access details. It does **not** use the original database in `.env`. The first run can download a MongoDB test binary; normal operation against Atlas does not require that download. Use the normal setup above for your original records.
 
-Import the GitHub repository with these settings:
+### Useful commands
 
-| Setting | Value |
+Run these inside `FE`:
+
+| Command | Purpose |
 | --- | --- |
-| Root Directory | Repository root; leave blank, or `.`. Do not select `Frontend` or `Backend`. |
-| Framework | Vite |
-| Install Command | `npm ci --include=dev` |
-| Build Command | `npm run build:vercel` |
-| Output Directory | `Frontend/dist` |
-| Node.js | A Vercel-supported version satisfying Node.js 22.12 or newer |
-| Production branch | `main`, after the combined feature branch has been verified |
+| `npm run dev` | Start React and Express for development |
+| `npm run build` | Build React for the local production server |
+| `npm start` | Start the API and serve the existing built frontend |
+| `npm run build:vercel` | Build React with same-origin API requests for Vercel |
+| `npm test` | Run backend tests |
+| `npm run test:ui` | Run frontend tests |
+| `npm run format:check` | Check formatting |
+| `npm run db:audit` | Read-only ownership and orphaned-storage audit |
 
-The root configuration already supplies the install/build/output settings. `npm run build:vercel` builds the same React application with a same-origin API URL, even if an old Render URL remains in `VITE_API_URL`. Clear that obsolete variable in the full-stack Vercel project's settings. Refreshes of React routes return the app; unknown API paths return JSON 404 responses. API responses are marked private and non-cacheable.
+## API overview
 
-Add server environment variables in **Vercel → Project Settings → Environment Variables**. Keep their values out of GitHub:
+The API prefix is `/api`. Most business endpoints require `Authorization: Bearer <account-token>`. A supervisor also sends `X-Warehouse-Access` after unlocking the warehouse. Stock-changing endpoints require a unique `Idempotency-Key`.
 
-| Variables | Configuration |
-| --- | --- |
-| `MONGODB_URI` | Original Atlas connection string, including the existing database name, for Production. Verify Atlas permits the Vercel backend to connect. Use a separate database for Preview testing. |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | A strong server-side signing secret and the desired expiry, e.g. `7d`. |
-| `PUBLIC_APP_URL` | One stable HTTPS website origin for verification and reset links, e.g. `https://YOUR-PROJECT.vercel.app`. No localhost URL or comma-separated list. |
-| `FRONTEND_URL` | The exact HTTPS origin allowed to call the API. Use the correct origin for each environment. |
-| `PLATFORM_ADMIN_EMAIL`, `PLATFORM_ADMIN_PASSWORD` | Your platform administrator credentials. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Your existing real email settings. Alternatively configure `EMAIL_RELAY_URL` and `EMAIL_RELAY_SECRET`; the relay takes priority. |
-| `GOOGLE_CLIENT_ID` | Optional. If using Google sign-in, add the new website origin to the Google OAuth client as well. |
-
-Use Vercel's Production and Preview scopes deliberately: a Preview URL does not isolate the database by itself. Choose the matching preview origin for email links when testing recovery there. Updating environment variables requires a new deployment. Neither a local `.env` file nor a local MongoDB server is uploaded. No seed, reset, demo or test command runs during the deployment build.
-
-Before the final GitHub push, combine all three members' assigned commits into the feature branch so the complete application is present. A single push can contain everyone's authored commits. Partial file groups depend on one another and may not build independently. Verify the preview's login, approval, warehouse unlock, stock actions, reports, 3D and email links before merging into `main`. Configure the Vercel/GitHub integration so the team's commits are eligible to deploy.
-
-The existing `render.yaml` and nested `Frontend/vercel.json` remain available for the previous split-hosting setup. They are not the configuration for this new full-stack deployment. Keep the old hosted site available until the Vercel replacement has been checked. In-process API rate limits apply per function instance; a global distributed limiter would require a shared store for a larger production service.
-
-## React routes
-
-| Route | Screen | Access |
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| / | Landing and access selector | Public |
-| /signin | Role-based email/password or Google sign-in | Public |
-| /platform/signin | Separate platform-administrator entry | Public |
-| /signup | Company registration | Public |
-| /application | Private company application and verification status | Company credentials or restricted status session |
-| /forgot-password | Request a company password-reset email | Public; configured email required |
-| /reset-password | Set a replacement company password | Valid single-use recovery link |
-| /verify-email | Confirm ownership of the registration email | Valid single-use verification link |
-| /company | Facility ledger and provisioning requests | Company admin |
-| /platform | Company approvals, warehouse requests, all sites | Platform admin |
-| /warehouses | Warehouse picker and passcode unlock | Supervisor |
-| /warehouses/:id | Floor, stock operations, optimizer and reports | Authorized company / platform roles |
-| /warehouses/:id/3d | Interactive warehouse visualization and CSV | Authorized company / platform roles |
+| GET | `/api/health` | Actual database connection health |
+| GET | `/api/auth/configuration` | Availability of recovery and verification |
+| POST | `/api/auth/register` | Register a company |
+| POST | `/api/auth/login` | Sign in with credentials and a supported role |
+| POST | `/api/auth/google` | Optional Google identity sign-in |
+| GET | `/api/auth/me` | Validate the current session |
+| POST | `/api/auth/application-access` | Authenticate access to application status |
+| GET | `/api/auth/application-status` | Read the applicant's private status |
+| POST | `/api/auth/verify-email` | Consume an email verification token |
+| POST | `/api/auth/resend-verification` | Request another verification email |
+| POST | `/api/auth/forgot-password` | Request account recovery |
+| POST | `/api/auth/reset-password` | Consume a reset token and change the password |
+| POST | `/api/auth/logout` | Revoke the current session |
+| GET | `/api/admin/companies` | Platform company review list |
+| POST | `/api/admin/companies/decide` | Approve or reject a company application |
+| GET | `/api/admin/warehouses` | Platform-wide warehouse summaries |
+| GET | `/api/warehouse/company/:companyName` | Authorized company facility list |
+| POST | `/api/warehouse/unlock` | Validate a supervisor's facility passcode |
+| GET | `/api/warehouse/:warehouseId` | Layout, inventory, waiting units, recent activity |
+| GET | `/api/warehouse/allocations/:warehouseId` | Recent movement records and earlier allocation history |
+| POST | `/api/warehouse/allocate` | Receive stock and allocate compatible units |
+| POST | `/api/warehouse/remove` | Pick stock from a slot |
+| POST | `/api/warehouse/transfer` | Relocate stock between slots |
+| POST | `/api/warehouse/rename` | Update a company facility's name and city |
+| POST | `/api/warehouse/reset` | Clear inventory with explicit warehouse-ID confirmation |
+| GET / POST | `/api/requests` | List or submit facility requests |
+| POST | `/api/requests/:id/decide` | Platform decision on a facility request |
 
-Legacy `.html` entry points redirect to their React equivalents. Old floor links return through the authenticated warehouse picker; supervisors must unlock again.
+Route definitions: [accounts](FE/Backend/routes/authRoutes.js), [warehouse operations](FE/Backend/routes/warehouseRoutes.js), [platform administration](FE/Backend/routes/adminRoutes.js), [warehouse requests](FE/Backend/routes/requestRoutes.js).
 
-## Source organization
+## Handled edge cases
 
-- `Frontend/src/pages`: React screens.
-- `Frontend/src/components`: dialogs, forms, shared chrome and interactive 3D view.
-- `Frontend/src/lib`: API client, session context, query lifecycle, inventory projections and CSV export.
-- `Frontend/public/styles`: existing visual styles reused by the React pages.
-- `Backend/services/packing.js`: pure allocation and capacity rules.
-- `Backend/services/inventory.js`: transactional mutations, idempotency, queue recovery and movement ledger.
-- `Backend/services/provisioning.js`: unique warehouse provisioning and live site summaries.
-- `Backend/models`: original records plus WarehouseState, Movement and WarehouseRequest.
-- `Backend/tests`: allocation and API integration regression tests.
-- `docs/CE3-MIGRATION.md`: completed fixes and remaining work.
-- `docs/STAGE3-ACCOUNTS.md`: account journeys, email configuration, verification results, and the deferred individual-account migration.
+The following behavior is implemented in the current code and covered by the relevant backend or frontend regression tests.
 
-React owns screen state and rendering. No legacy DOM scripts, iframe wrappers, `innerHTML` rendering or browser-side stock writes are used by the active application.
+### Accounts and authorization
 
-## Verification
+| Edge case | Handling |
+| --- | --- |
+| Invalid registration data or mismatched passwords | Validation stops the request; duplicate email registration returns a conflict |
+| Pending or rejected company tries to enter a warehouse | Access is restricted to the private application journey |
+| Email verified but company not approved, or the reverse | Both required conditions are checked independently |
+| Unknown email versus incorrect password | Generic sign-in and recovery responses avoid revealing account existence |
+| Expired, reused, or wrong-purpose email token | Rejected; verification and recovery tokens are single-use and stored as hashes |
+| Incorrect reset confirmation | Existing password remains unchanged |
+| Password reset while sessions or warehouse grants exist | Authentication version changes invalidate previous sessions and grants |
+| Logout on a shared device | Current session is revoked; stored account data and warehouse grants are cleared |
+| Another company's warehouse ID is entered manually | Ownership is checked on the server and access is denied |
+| Incorrect passcode or expired warehouse grant | Unlock is checked server-side; a warehouse-specific valid grant is required |
+| Google sign-in is absent or invalid | Unconfigured Google sign-in fails closed; provider identity and audience are validated |
+
+### Inventory integrity
+
+| Edge case | Handling |
+| --- | --- |
+| Negative, zero, fractional, non-finite, or excessive quantities | Rejected before stock changes; receiving accepts 1–100 units per request |
+| Invalid dimensions, weight, SKU, or fragility value | Server validation rejects invalid input instead of silently using defaults |
+| Volume fits but weight exceeds the limit | Placement is refused; both limits are checked |
+| Fragile stock would share a slot | Placement is refused; fragile units require separate empty slots |
+| Only part of an incoming batch fits | Compatible units are stored; the remainder persists in the waiting queue |
+| Page reload while stock is waiting | Waiting records remain in MongoDB |
+| Pick or relocation frees storage | Waiting stock is retried within the same transaction |
+| Pick quantity exceeds the available SKU count | Rejected without changing inventory |
+| Source and destination are the same, or a transfer cannot fit | Rejected; unsuccessful moves roll back and preserve original units |
+| Double-click, retry, or repeated HTTP stock request | Idempotency keys return the original saved result; a reused key with a different payload returns HTTP 409 |
+| Two stock operations arrive together | Warehouse revision writes serialize transactions to protect accepted quantities |
+| Connection drops before an operation result is confirmed | The client retains the operation and key for a safe retry instead of assuming failure or repeating the mutation with a new key |
+| Merely opening a floor plan or unknown warehouse | GET requests do not create stock or provision a layout |
+| Accidental inventory reset | Explicit matching warehouse-ID confirmation is required |
+
+### Facilities, reports, and the interface
+
+| Edge case | Handling |
+| --- | --- |
+| New facility IDs collide with earlier naming patterns | New IDs use UUIDs; legacy IDs with multiple owners are blocked with HTTP 409 |
+| Invalid requested warehouse capacity | Only multiples of eight between 8 and 512 slots are accepted |
+| Removal requested while stock remains | Decommissioning is rejected while stored or waiting units exist; movement records are retained |
+| Two companies have the same display name | Warehouse ownership uses the company record ID rather than relying on the name alone |
+| Failed initial load | Retry/error state is shown instead of misleading zero inventory totals |
+| Background refresh fails | Existing data can remain visible with a stale-snapshot notice |
+| Search or filters produce no matches | A clear empty state and reset/clear-filter action are provided |
+| Hostile text in a name, note, or stock description | React renders it as text rather than executing supplied HTML |
+| CSV text begins like a spreadsheet formula | Formula-leading text is escaped; quotes are handled in exported fields |
+| Waiting stock is included in reports | It is labelled separately and is not counted as occupying a storage slot |
+| Long slot details on a small screen | Inspector content can scroll while actions remain accessible |
+| Keyboard navigation, motion sensitivity, or closing a guide | Focus handling, labelled controls, Escape behavior, reduced-motion support, and dismissible guidance are implemented and tested |
+
+### Email and deployment
+
+| Edge case | Handling |
+| --- | --- |
+| SMTP or relay is missing | Recovery/verification availability is reported explicitly; no fake delivery mailbox is substituted |
+| Verification resend is clicked repeatedly | Cooldown and API rate limits apply |
+| Reset delivery fails | Unusable reset-token state is cleaned up without changing the password |
+| Vercel returns a response before email finishes | `waitUntil` retains reset delivery, failure cleanup, and password-change notification tasks |
+| An unlisted browser origin calls the API | The response receives no CORS permission for that origin; authorization still applies independently |
+| Database unavailable or API initialization fails | Health/startup returns HTTP 503 with a safe message; later initialization can retry |
+| Concurrent cold starts or warm function requests | A shared connection attempt and reusable connection pool avoid redundant initialization |
+| Standalone MongoDB configured | Startup rejects it because transaction support is required |
+| React deep link refreshed | Vercel serves the React entry; unknown API paths return JSON 404 rather than the frontend page |
+
+Implementation references: [account access](FE/Backend/services/accountAccess.js), [stock transactions](FE/Backend/services/inventory.js), [warehouse controller](FE/Backend/controllers/warehouseController.js), [packing rules](FE/Backend/services/packing.js), and [API retry handling](FE/Frontend/src/lib/api.js).
+
+## Testing and verification
+
+Run from `FE`:
 
 ```powershell
 npm test
 npm run test:ui
-npm run build
-npm run format:check
+npm run build:vercel
 ```
 
-Backend integration tests start their own disposable MongoDB replica set. They do not use `MONGODB_URI` or production records. Tests assert nonzero failure status. UI tests use deterministic API fixtures; the browser smoke check additionally exercised the built React app against the disposable database.
+**Verification on 9 December 2026:**
 
-## API conventions
+| Check | Result |
+| --- | --- |
+| Backend regression suite | 51 tests passed |
+| Frontend regression suite | 148 tests passed across 13 test files |
+| Vercel production build | Passed |
 
-All business routes require `Authorization: Bearer <account token>`. Admin routes require a platform-admin token. Warehouse routes check company ownership. Supervisors obtain a four-hour warehouse grant from `POST /api/warehouse/unlock` and send it in `X-Warehouse-Access`.
+Backend tests use isolated MongoDB replica sets, not the configured production database. Frontend tests use deterministic API fixtures. The screenshots in this README were captured from the built React application connected to a disposable local API/database containing sample companies and inventory.
 
-Stock mutations require a unique `Idempotency-Key` header. Retrying the same action with the same key returns the saved result without applying inventory twice. Reusing a key with a different payload returns HTTP 409.
+The tests cover authorization, verification/recovery, transaction rollback, concurrent allocation, duplicate-request protection, waiting-stock recovery, request decisions, reports, navigation, camera interaction, and OptiBot guidance.
 
-```json
-{
-  "warehouseId": "WH-UNIQUE-ID",
-  "item": {
-    "sku": "SKU-001",
-    "name": "Carton",
-    "l": 60,
-    "w": 40,
-    "h": 35,
-    "weight": 14,
-    "qty": 2,
-    "velocity": "medium",
-    "fragile": false
-  }
-}
-```
+See [backend tests](FE/Backend/tests), [frontend test examples](FE/Frontend/src/App.test.jsx), and [stock-operation tests](FE/Frontend/src/StockOperations.test.jsx).
 
-- `POST /api/warehouse/allocate`: the inbound body above.
-- `POST /api/warehouse/remove`: `{ warehouseId, slotId, sku, quantity }`.
-- `POST /api/warehouse/transfer`: `{ warehouseId, fromSlotId, toSlotId, sku, quantity }`.
-- `POST /api/warehouse/reset`: `{ warehouseId, confirm: warehouseId }`; clears inventory and waiting stock.
-- `GET /api/warehouse/:warehouseId`: confirmed layout, stock, queue and recent audit log; never creates inventory.
-- `GET /api/warehouse/allocations/:warehouseId`: CE3 movements plus preserved CE2 allocation history.
-- `POST /api/warehouse/rename`: `{ warehouseId, newName, newCity }`; company admin.
-- `GET/POST /api/requests`: list or submit durable warehouse requests.
-- `POST /api/requests/:id/decide`: `{ decision: "approved" | "rejected" }`; platform admin.
-- `GET /api/admin/warehouses`: server-calculated summaries for all approved companies.
-- The former whole-state `/api/warehouse/sync` endpoint is removed.
+## Vercel deployment
 
-Warehouse addition requests accept exact multiples of eight between 8 and 512 slots. Decommissioning is rejected while inventory or waiting units remain. CE3 movement history is preserved after decommissioning.
+The current application supports deploying the frontend and API together under one Vercel project. Render is not required by this setup.
 
-## Existing CE2 data
+For the repository layout documented above, use:
 
-Do not clear or reseed the real database to migrate. Existing company and warehouse records remain readable. New warehouse IDs use UUIDs. Existing duplicate IDs are blocked with HTTP 409 rather than assigned to an arbitrary owner.
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root Directory | `FE` |
+| Framework | Vite |
+| Install Command | `npm ci --include=dev` |
+| Build Command | `npm run build:vercel` |
+| Output Directory | `Frontend/dist` |
+| Node.js | 24.x |
 
-Run `npm run db:audit` for a **read-only** report of duplicate owners and orphaned slot collections. Resolve those records and reconcile earlier inventory discrepancies against an authoritative inventory record before deploying against real stock.
+`Frontend/dist` is relative to the `FE` root selected in Vercel. The deployment root setting must match the code layout being deployed; moving folders locally alone does not update that setting.
 
-Browser-only CE2 requests and waiting queues require explicit export/import from the browsers that still hold them. They cannot be recovered from MongoDB automatically.
+Configure the server environment variables in Vercel, including `NODE_ENV=production`. Set both `PUBLIC_APP_URL` and `FRONTEND_URL` to the actual HTTPS website origin. Keep the intended Atlas database name in `MONGODB_URI` and ensure Atlas permits the deployed backend to connect.
 
-## Optional integrations and scope
+The Vercel build uses same-origin API calls. It does not need the former Render URL or a separate frontend API host. Environment-variable changes require a new deployment. Use a separate database for preview testing if preview writes must be isolated from production.
 
-Google login needs `GOOGLE_CLIENT_ID` and the correct authorized origins in Google Cloud. The frontend fetches that client ID from the backend. Email supports either the existing Apps Script relay (`EMAIL_RELAY_URL` and `EMAIL_RELAY_SECRET`) or explicitly configured SMTP. Approval decisions persist even when delivery fails. See [account setup](docs/STAGE3-ACCOUNTS.md) before enabling recovery and verification emails. Existing company accounts retain their current access; individual employees, invitations and membership migration are deferred outside the active classroom scope.
+### Common setup questions
 
-The algorithm is a volume/weight/fragility allocation heuristic with velocity-aware slot ranking. The 3D page visualizes occupancy; physical dimension-aware 3D packing, carton selection, and external WMS integrations remain future work. Inventory screens refresh on actions, focus, and a 15-second polling interval.
+| Symptom | Check |
+| --- | --- |
+| Password email link works on the computer but not a phone | A localhost link points to the device opening it. Use the deployed HTTPS origin in `PUBLIC_APP_URL` for mobile access |
+| Recovery email does not arrive | Check `/api/auth/configuration`, the recipient address and spam folder, SMTP/app-password settings, and deployment logs; redeploy after updating Vercel variables |
+| API reports unavailable | Check the database URI, Atlas network access, required server secrets, and replica-set support |
+| Local page does not show the latest changes after `npm start` | Run `npm run build` again; `npm start` serves the existing build |
+| Supervisor cannot open a warehouse | Confirm company approval, verification when required, warehouse ownership, passcode, and grant expiry |
 
-Implementation references: [React migration guidance](https://react.dev/learn/add-react-to-an-existing-project), [Vite guide](https://vite.dev/guide/).
+## Current scope
+
+This is a classroom B2B warehouse management project with working account, facility, inventory, reporting, and visual inspection flows.
+
+- **OptiBot is a built-in guided walkthrough**, not an LLM chatbot. It requires no AI API key.
+- The **optimizer is rules-based**, and its findings support human decisions rather than automatically rearranging stock.
+- The **3D view is a schematic visualization**, not a physical digital twin or a real-time warehouse simulation.
+- Allocation checks volume, weight, and fragility. Physical orientation-aware packing and carton selection are not implemented.
+- Screens refresh after actions, on focus, and through periodic polling, normally every 15 seconds. They do not use WebSocket streaming.
+- The movement endpoint loads the latest 50 current movement records and up to 20 earlier allocation records. History exports reflect the loaded, filtered records rather than a complete historical ledger download.
+- In-process rate limits apply per API instance. A shared rate-limit store and individual staff accounts would be follow-up work for broader production use.
+
+## Team
+
+| Contributor | Main contribution area |
+| --- | --- |
+| [Karun](https://github.com/Karun982) | Backend, deployment configuration, setup, and backend verification |
+| [Vivach](https://github.com/Vivach2005) | Public website, account pages, company/platform portals, and frontend setup |
+| [Saksham](https://github.com/Sakshamv511) | Warehouse operations, reports, 3D inspection, and OptiBot |
+
+The repository preserves the team's authored commits and the CE1, CE2, and current React submissions for evaluation.
