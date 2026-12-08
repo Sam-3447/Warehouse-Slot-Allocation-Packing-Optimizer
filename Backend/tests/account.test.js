@@ -222,6 +222,138 @@ test('recovery responses do not reveal whether a company is registered', async (
   assert.equal(outbox.length, 1);
 });
 
+async function vercelRequest(work) {
+  const symbol = Symbol.for('@vercel/request-context');
+  const previous = globalThis[symbol];
+  const pending = [];
+  globalThis[symbol] = { get: () => ({ waitUntil: (task) => pending.push(task) }) };
+  try {
+    await work(pending);
+  } finally {
+    if (previous === undefined) delete globalThis[symbol];
+    else globalThis[symbol] = previous;
+  }
+}
+
+test('Vercel retains delayed reset delivery after the generic response', async () => {
+  const company = await fixture();
+  const original = email.sendAccountLink;
+  let finish,
+    deliveredAfterResponse = false;
+  email.sendAccountLink = (message) => {
+    outbox.push(message);
+    return new Promise((resolve) => {
+      finish = (result) => {
+        deliveredAfterResponse = true;
+        resolve(result);
+      };
+    });
+  };
+  await vercelRequest(async (pending) => {
+    try {
+      const known = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: company.email })
+        .timeout({ deadline: 5000 })
+        .expect(200);
+      assert.equal(deliveredAfterResponse, false);
+      assert.equal(pending.length, 1);
+      const unknown = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'absent-vercel-account@test.invalid' })
+        .expect(200);
+      assert.deepEqual(known.body, unknown.body);
+      finish({ success: true });
+      await Promise.all(pending);
+      const saved = await Company.findById(company._id).select('+passwordResetTokenHash');
+      assert.equal(saved.passwordResetTokenHash, digest(outbox[0].token));
+    } finally {
+      finish?.({ success: true });
+      await Promise.all(pending);
+      email.sendAccountLink = original;
+    }
+  });
+});
+
+test('Vercel retains failed-delivery cleanup after the reset response', async () => {
+  const company = await fixture();
+  const original = email.sendAccountLink;
+  let finish;
+  email.sendAccountLink = () =>
+    new Promise((resolve) => {
+      finish = resolve;
+    });
+  await vercelRequest(async (pending) => {
+    try {
+      await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: company.email })
+        .timeout({ deadline: 5000 })
+        .expect(200);
+      assert.equal(pending.length, 1);
+      assert.ok(
+        (await Company.findById(company._id).select('+passwordResetTokenHash'))
+          .passwordResetTokenHash
+      );
+      finish({ success: false });
+      await Promise.all(pending);
+      const saved = await Company.findById(company._id).select(
+        '+passwordResetTokenHash +passwordResetSentAt +passwordResetExpiresAt'
+      );
+      assert.equal(saved.passwordResetTokenHash, undefined);
+      assert.equal(saved.passwordResetSentAt, undefined);
+      assert.equal(saved.passwordResetExpiresAt, undefined);
+      assert.equal(await saved.comparePassword(password), true);
+    } finally {
+      finish?.({ success: false });
+      await Promise.all(pending);
+      email.sendAccountLink = original;
+    }
+  });
+});
+
+test('Vercel retains the password-change notification after a successful reset', async () => {
+  const company = await fixture();
+  const original = email.sendPasswordChanged;
+  let finish,
+    notified = false;
+  await vercelRequest(async (pending) => {
+    try {
+      await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: company.email })
+        .expect(200);
+      await Promise.all(pending);
+      const token = outbox[0].token;
+      email.sendPasswordChanged = () =>
+        new Promise((resolve) => {
+          finish = () => {
+            notified = true;
+            resolve({ success: true });
+          };
+        });
+      await request(app)
+        .post('/api/auth/reset-password')
+        .send({
+          token,
+          password: 'Vercel-updated-password-2026!',
+          confirmPassword: 'Vercel-updated-password-2026!',
+        })
+        .timeout({ deadline: 5000 })
+        .expect(200);
+      assert.equal(notified, false);
+      assert.equal(pending.length, 2);
+      finish();
+      await Promise.all(pending);
+      assert.equal(notified, true);
+    } finally {
+      finish?.();
+      await Promise.all(pending);
+      email.sendPasswordChanged = original;
+    }
+  });
+});
+
 test('missing mail configuration is explicit and does not lock out existing accounts', async () => {
   configured = false;
   const company = await fixture();
