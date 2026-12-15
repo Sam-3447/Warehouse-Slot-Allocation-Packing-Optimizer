@@ -1,18 +1,18 @@
-# OptiVault
+# NEXVAULT — Warehouse Management & Slot Allocation System
 
 ### Your warehouse. In good order.
 
-**OptiVault is a B2B warehouse management application built with React, Node.js, Express, and MongoDB.** It connects company onboarding, warehouse access, stock allocation, inventory movement, reporting, and visual inspection in one workspace.
+**NEXVAULT is a B2B warehouse management application built with React, Node.js, Express, and MongoDB.** It connects company onboarding, warehouse access, stock allocation, inventory movement, reporting, and visual inspection in one workspace.
 
 Each client company manages its own warehouses. Company administrators oversee facilities, supervisors handle stock operations, and platform administrators review applications and warehouse requests.
 
-[Live website](https://optivault-warehouse.vercel.app) · [GitHub repository](https://github.com/Sakshamv511/OptiVault) · [Local setup](#local-setup) · [Screenshot walkthrough](#screenshot-walkthrough) · [Handled edge cases](#handled-edge-cases)
+[Live website](https://nexvault-warehouse.vercel.app) · [GitHub repository](https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer) · [Local setup](#local-setup) · [Screenshot walkthrough](#screenshot-walkthrough) · [Handled edge cases](#handled-edge-cases)
 
-![OptiVault React landing page with its illustrated warehouse](FE/screenshots/current/01-landing.png)
+![NEXVAULT React landing page with its illustrated warehouse](FE/screenshots/current/01-landing.png)
 
 ## Contents
 
-- [Why OptiVault](#why-optivault)
+- [Why NEXVAULT](#why-nexvault)
 - [Features](#features)
 - [Roles and permissions](#roles-and-permissions)
 - [Application flow](#application-flow)
@@ -28,18 +28,18 @@ Each client company manages its own warehouses. Company administrators oversee f
 - [Current scope](#current-scope)
 - [Team](#team)
 
-## Why OptiVault
+## Why NEXVAULT
 
 Warehouse teams need to know **what is stored, where it is stored, whether more stock can fit, and what changed**. Separate spreadsheets and disconnected screens make those questions harder to answer.
 
-OptiVault brings these decisions together:
+NEXVAULT brings these decisions together:
 
 - Find inventory by warehouse, rack, slot, SKU, or product name.
 - Allocate incoming stock using volume, weight, fragility, and picking velocity.
 - Keep stock that cannot fit visible in a persistent waiting queue.
 - Record picks and relocations without losing the stock's identity or history.
 - Compare capacity and review inventory through floor, report, and 3D views.
-- Help supervisors learn important operations through the optional OptiBot guide.
+- Help supervisors learn important operations through the optional NexBot guide.
 
 The project evolved from a vanilla JavaScript application into a React frontend with an MVC backend. This repository retains the earlier evaluation submissions alongside the current application.
 
@@ -58,7 +58,7 @@ The project evolved from a vanilla JavaScript application into a React frontend 
 | Optimizer | Rules-based findings for capacity pressure, fragility, pick proximity, and waiting stock | Helps supervisors identify issues to inspect |
 | Reports | Inventory, capacity by rack or zone, movement history, filtered CSV export | Supports stock checks and operational review |
 | 3D inspection | Schematic racks, slot inspection, search, rack selection, anchored hover information, orbit, zoom, spin, camera presets | Makes warehouse layout and occupancy easier to explore |
-| OptiBot | Optional floating bot, spotlight walkthroughs, section help, next/back navigation, operational benefits | Explains important actions in context |
+| NexBot | Optional floating bot, spotlight walkthroughs, section help, next/back navigation, operational benefits | Explains important actions in context |
 
 ## Roles and permissions
 
@@ -71,7 +71,7 @@ The project evolved from a vanilla JavaScript application into a React frontend 
 | View supervisor passcodes | Authorized administration views | Own company's facilities | Not included in warehouse list responses |
 | Inspect floor plan, 3D view, and reports | Read-only oversight | Read-only oversight | Yes, after warehouse unlock |
 | Receive, pick, relocate, or reset inventory | No | No | Yes, after warehouse unlock |
-| Use warehouse OptiBot guidance | No | No | Yes |
+| Use warehouse NexBot guidance | No | No | Yes |
 
 These permissions are checked by the API as well as the interface. Changing a URL does not grant access to another company's warehouse.
 
@@ -94,7 +94,7 @@ flowchart TD
     K --> L[Receive, pick, or relocate stock]
     K --> M[Optimizer and reports]
     K --> N[3D inspection]
-    K --> O[Optional OptiBot guidance]
+    K --> O[Optional NexBot guidance]
 ```
 
 1. **Visitor:** explore the landing page, then create a company account.
@@ -191,15 +191,15 @@ Use the schematic 3D map to orient yourself, focus on a rack, search for stock, 
 
 ![Interactive 3D warehouse view with racks and camera controls](FE/screenshots/current/15-warehouse-3d.png)
 
-### 10. Ask OptiBot for a guided walkthrough
+### 10. Ask NexBot for a guided walkthrough
 
 The floating bot highlights one important feature at a time. Each step explains **what the feature does and how it helps the warehouse**. The supervisor can move forward, go back, close the guide, or choose help for a particular section.
 
-![OptiBot spotlight walkthrough highlighting warehouse capacity](FE/screenshots/current/16-optibot-guide.png)
+![NexBot spotlight walkthrough highlighting warehouse capacity](FE/screenshots/current/16-optibot-guide.png)
 
 ## How stock allocation works
 
-OptiVault uses a **rules-based allocation heuristic**. It does not call an AI model to choose storage positions.
+NEXVAULT uses a **rules-based allocation heuristic**. It does not call an AI model to choose storage positions.
 
 1. Validate the SKU, item name, quantity, dimensions, weight, velocity, and fragility flag.
 2. Convert dimensions in centimetres into volume in litres:
@@ -264,7 +264,7 @@ For local development, Vite proxies `/api` requests to Express. For production, 
 ## Repository structure
 
 ```text
-OptiVault/
+NEXVAULT/
 ├── CE1/                         # First evaluation: original website and storage API
 ├── CE2/                         # Second evaluation: MVC backend submission
 ├── FE/                          # Current React application and supporting API
@@ -272,7 +272,7 @@ OptiVault/
 │   │   ├── public/styles/       # Shared styles retained during React migration
 │   │   ├── src/
 │   │   │   ├── pages/           # Landing, authentication, portals, warehouse screens
-│   │   │   ├── components/      # Floor, forms, 3D view, reports, OptiBot
+│   │   │   ├── components/      # Floor, forms, 3D view, reports, NexBot
 │   │   │   ├── lib/             # API, authentication, inventory, CSV, camera helpers
 │   │   │   ├── styles/          # Current interface styles
 │   │   │   ├── App.jsx          # Routes and access gates
@@ -301,7 +301,7 @@ OptiVault/
 
 **Run and deploy the current project from `FE`.** CE1 and CE2 are retained for evaluation history.
 
-Useful starting points: [React routes](FE/Frontend/src/App.jsx), [warehouse screen](FE/Frontend/src/pages/Warehouse.jsx), [Express entry](FE/Backend/server.js), [packing rules](FE/Backend/services/packing.js), [inventory transactions](FE/Backend/services/inventory.js), [authorization middleware](FE/Backend/middleware/authMiddleware.js), and [OptiBot lessons](FE/Frontend/src/lib/optibot.js).
+Useful starting points: [React routes](FE/Frontend/src/App.jsx), [warehouse screen](FE/Frontend/src/pages/Warehouse.jsx), [Express entry](FE/Backend/server.js), [packing rules](FE/Backend/services/packing.js), [inventory transactions](FE/Backend/services/inventory.js), [authorization middleware](FE/Backend/middleware/authMiddleware.js), and [NexBot lessons](FE/Frontend/src/lib/nexbot.js).
 
 ## Local setup
 
@@ -337,7 +337,7 @@ Fill the values in your private `.env` file. `.env.example` remains the shareabl
 | `PLATFORM_ADMIN_PASSWORD` | Your chosen platform password, at least 12 characters |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server settings; Gmail commonly uses `smtp.gmail.com`, `587`, and `false` |
 | `SMTP_USER`, `SMTP_PASS` | Sender address and its provider-approved SMTP credential; Gmail uses an app password |
-| `EMAIL_FROM` | Sender identity, for example `"OptiVault Platform" <sender@example.com>` |
+| `EMAIL_FROM` | Sender identity, for example `"NEXVAULT Platform" <sender@example.com>` |
 | `EMAIL_RELAY_URL`, `EMAIL_RELAY_SECRET` | Optional alternative to SMTP; the relay takes priority when configured |
 | `GOOGLE_CLIENT_ID` | Optional Google Identity client ID with matching authorized origins |
 
@@ -516,7 +516,7 @@ npm run build:vercel
 
 Backend tests use isolated MongoDB replica sets, not the configured production database. Frontend tests use deterministic API fixtures. The screenshots in this README were captured from the built React application connected to a disposable local API/database containing sample companies and inventory.
 
-The tests cover authorization, verification/recovery, transaction rollback, concurrent allocation, duplicate-request protection, waiting-stock recovery, request decisions, reports, navigation, camera interaction, and OptiBot guidance.
+The tests cover authorization, verification/recovery, transaction rollback, concurrent allocation, duplicate-request protection, waiting-stock recovery, request decisions, reports, navigation, camera interaction, and NexBot guidance.
 
 See [backend tests](FE/Backend/tests), [frontend test examples](FE/Frontend/src/App.test.jsx), and [stock-operation tests](FE/Frontend/src/StockOperations.test.jsx).
 
@@ -556,7 +556,7 @@ The Vercel build uses same-origin API calls. It does not need the former Render 
 
 This is a classroom B2B warehouse management project with working account, facility, inventory, reporting, and visual inspection flows.
 
-- **OptiBot is a built-in guided walkthrough**, not an LLM chatbot. It requires no AI API key.
+- **NexBot is a built-in guided walkthrough**, not an LLM chatbot. It requires no AI API key.
 - The **optimizer is rules-based**, and its findings support human decisions rather than automatically rearranging stock.
 - The **3D view is a schematic visualization**, not a physical digital twin or a real-time warehouse simulation.
 - Allocation checks volume, weight, and fragility. Physical orientation-aware packing and carton selection are not implemented.
@@ -568,8 +568,8 @@ This is a classroom B2B warehouse management project with working account, facil
 
 | Contributor | Main contribution area |
 | --- | --- |
-| [Karun](https://github.com/Karun982) | Backend, deployment configuration, setup, and backend verification |
-| [Vivach](https://github.com/Vivach2005) | Public website, account pages, company/platform portals, and frontend setup |
-| [Saksham](https://github.com/Sakshamv511) | Warehouse operations, reports, 3D inspection, and OptiBot |
+| [Tarun](https://github.com/Karun982) | Backend, deployment configuration, setup, and backend verification |
+| [Sanyam](https://github.com/Vivach2005) | Public website, account pages, company/platform portals, and frontend setup |
+| [Gaurav](https://github.com/Sakshamv511) | Warehouse operations, reports, 3D inspection, and NexBot |
 
 The repository preserves the team's authored commits and the CE1, CE2, and current React submissions for evaluation.
