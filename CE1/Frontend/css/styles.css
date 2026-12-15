@@ -910,7 +910,7 @@ body > section.wrap{
 }
 
 /* =====================================================
-   OPTIVAULT PAGE LOAD ANIMATION
+   NEXVAULT PAGE LOAD ANIMATION
 ===================================================== */
 
 .dashboard {
@@ -946,7 +946,7 @@ body > section.wrap{
    WELCOME MESSAGE
 ----------------------------------------------------- */
 
-.optivault-message {
+.nexvault-message {
 
     position: absolute;
 
@@ -1001,7 +1001,7 @@ body > section.wrap{
 }
 
 
-/* "OptiVault" */
+/* "NEXVAULT" */
 
 .welcome-brand {
 
@@ -1030,7 +1030,7 @@ body > section.wrap{
    FINAL STATE
 ----------------------------------------------------- */
 
-.optivault-message.show {
+.nexvault-message.show {
 
     opacity: 1;
 
@@ -1040,7 +1040,7 @@ body > section.wrap{
 }
 
 
-.optivault-message.show .welcome-text {
+.nexvault-message.show .welcome-text {
 
     opacity: 1;
 
@@ -1048,7 +1048,7 @@ body > section.wrap{
 }
 
 
-.optivault-message.show .welcome-brand {
+.nexvault-message.show .welcome-brand {
 
     opacity: 1;
 
@@ -1060,7 +1060,7 @@ body > section.wrap{
    DARK MODE
 ----------------------------------------------------- */
 
-html[data-theme="dark"] .optivault-message {
+html[data-theme="dark"] .nexvault-message {
     background: #0b1623;
 }
 
@@ -1071,7 +1071,7 @@ html[data-theme="dark"] .optivault-message {
 
 @media(max-width:768px) {
 
-    .optivault-message {
+    .nexvault-message {
         flex-direction: column;
         gap: 4px;
     }
@@ -1091,7 +1091,7 @@ html[data-theme="dark"] .optivault-message {
    ACCESS MODAL — TWO-STEP ROLE SELECTOR
    Append to the end of styles.css
 
-   Uses the existing OptiVault tokens (--card, --line,
+   Uses the existing NEXVAULT tokens (--card, --line,
    --navy, --ink, --copy, --muted, --orange, --panel),
    so dark mode is inherited from html[data-theme].
 ===================================================== */
