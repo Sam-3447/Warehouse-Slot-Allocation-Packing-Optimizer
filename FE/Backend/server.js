@@ -52,7 +52,7 @@ function createApp() {
     rateLimit({ windowMs: 60000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false })
   );
   app.get('/api', (req, res) =>
-    res.json({ success: true, service: 'OptiVault CE3', version: '3.0.0' })
+    res.json({ success: true, service: 'NEXVAULT CE3', version: '3.0.0' })
   );
   app.get('/api/health', (req, res) => {
     const connected = mongoose.connection.readyState === 1;
@@ -94,7 +94,7 @@ if (require.main === module) {
   (async () => {
     await prepareAPI();
     const server = app.listen(process.env.PORT || 5001, '0.0.0.0', () =>
-      console.log('Open OptiVault: http://localhost:' + (process.env.PORT || 5001))
+      console.log('Open NEXVAULT: http://localhost:' + (process.env.PORT || 5001))
     );
     const stop = () =>
       server.close(async () => {

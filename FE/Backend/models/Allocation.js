@@ -174,7 +174,7 @@ const allocationSchema = new mongoose.Schema(
     performedBy: {
       email: {
         type: String,
-        default: 'supervisor@optivault.internal',
+        default: 'supervisor@nexvault.internal',
       },
       role: {
         type: String,

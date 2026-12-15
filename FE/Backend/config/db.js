@@ -14,14 +14,14 @@ module.exports = function connectDB() {
         throw new Error('Set MONGODB_URI in the Vercel project environment variables.');
       }
       const connection = await mongoose.connect(
-        process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/optivault?replicaSet=rs0',
+        process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nexvault?replicaSet=rs0',
         { serverSelectionTimeoutMS: 10000, maxPoolSize: 5, minPoolSize: 0 }
       );
       const hello = await mongoose.connection.db.admin().command({ hello: 1 });
       if (!hello.setName && hello.msg !== 'isdbgrid') {
         await mongoose.disconnect();
         throw new Error(
-          'OptiVault CE3 requires MongoDB Atlas or a replica set for transactional inventory updates.'
+          'NEXVAULT CE3 requires MongoDB Atlas or a replica set for transactional inventory updates.'
         );
       }
       initialized = true;
