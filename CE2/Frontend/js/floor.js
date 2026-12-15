@@ -1,5 +1,5 @@
 /* =====================================================================
-   OPTIVAULT — WAREHOUSE FLOOR
+   NEXVAULT — WAREHOUSE FLOOR
    Core allocation engine + floor page
 
    READING ORDER
@@ -18,13 +18,13 @@
    ===================================================================== */
 
 const FLOOR_KEYS = {
-  warehousePrefix: 'optivault-warehouse-',   // one map per warehouse
-  active:          'optivault-active-warehouse',
-  unlocked:        'optivault-unlocked',
-  session:         'optivault-session',
-  requests:        'optivault-warehouse-requests',
-  extraSites:      'optivault-approved-warehouses',
-  removedSites:    'optivault-removed-warehouses'
+  warehousePrefix: 'nexvault-warehouse-',   // one map per warehouse
+  active:          'nexvault-active-warehouse',
+  unlocked:        'nexvault-unlocked',
+  session:         'nexvault-session',
+  requests:        'nexvault-warehouse-requests',
+  extraSites:      'nexvault-approved-warehouses',
+  removedSites:    'nexvault-removed-warehouses'
 };
 
 /* =====================================================================
@@ -1146,16 +1146,16 @@ function deleteWarehouseRequest(ref){
    the one who lets them in.
    --------------------------------------------------------------- */
 
-window._OPTIVAULT_COMPANIES_CACHE = [];
+window._NEXVAULT_COMPANIES_CACHE = [];
 
 function loadCompanyAccounts(){
-  return window._OPTIVAULT_COMPANIES_CACHE || [];
+  return window._NEXVAULT_COMPANIES_CACHE || [];
 }
 
 function saveCompanyAccounts(list){
-  window._OPTIVAULT_COMPANIES_CACHE = Array.isArray(list) ? list : [];
+  window._NEXVAULT_COMPANIES_CACHE = Array.isArray(list) ? list : [];
   try {
-    localStorage.removeItem('optivault-companies');
+    localStorage.removeItem('nexvault-companies');
   } catch(e){}
 }
 
@@ -1877,17 +1877,17 @@ function renderRackKey(){
 function isCompanyAdminView(){
   const urlParams = new URLSearchParams(window.location.search);
   if(urlParams.get('view') === 'admin' || urlParams.get('role') === 'company-admin'){
-    try { sessionStorage.setItem('optivault-admin-view', 'true'); } catch(e){}
+    try { sessionStorage.setItem('nexvault-admin-view', 'true'); } catch(e){}
     return true;
   }
   if(urlParams.get('view') === 'supervisor'){
-    try { sessionStorage.removeItem('optivault-admin-view'); } catch(e){}
+    try { sessionStorage.removeItem('nexvault-admin-view'); } catch(e){}
     return false;
   }
   try {
     const session = JSON.parse(localStorage.getItem(FLOOR_KEYS.session));
     if(session && session.role === 'supervisor'){
-      try { sessionStorage.removeItem('optivault-admin-view'); } catch(e){}
+      try { sessionStorage.removeItem('nexvault-admin-view'); } catch(e){}
       return false;
     }
     if(session && (session.role === 'company-admin' || session.role === 'admin')){
@@ -1895,7 +1895,7 @@ function isCompanyAdminView(){
     }
   } catch(e){}
   try {
-    if(sessionStorage.getItem('optivault-admin-view') === 'true') return true;
+    if(sessionStorage.getItem('nexvault-admin-view') === 'true') return true;
   } catch(e){}
   return false;
 }

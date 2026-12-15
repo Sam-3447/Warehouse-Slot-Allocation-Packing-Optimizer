@@ -1,7 +1,7 @@
 /* =====================================================================
-   OPTIVAULT CONSOLE — platform admin
+   NEXVAULT CONSOLE — platform admin
 
-   This is the OptiVault side of the platform, not a client's.
+   This is the NEXVAULT side of the platform, not a client's.
    Two queues sit here:
 
      COMPANIES   sign-ups wait for approval before they can log in
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async function(){
 
 async function syncCompaniesFromBackend(){
   try {
-    try { localStorage.removeItem('optivault-companies'); } catch(e){}
+    try { localStorage.removeItem('nexvault-companies'); } catch(e){}
     const listUrl = typeof getApiUrl === 'function' ? getApiUrl('/api/admin/companies') : '/api/admin/companies';
     const res = await fetch(listUrl);
     const data = await res.json();

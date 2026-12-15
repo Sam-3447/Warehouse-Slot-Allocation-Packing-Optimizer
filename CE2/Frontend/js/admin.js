@@ -1,5 +1,5 @@
 /* =====================================================================
-   OPTIVAULT LEDGER — company admin
+   NEXVAULT LEDGER — company admin
 
    This page reads the SAME warehouse maps the supervisors write to.
    There is no separate copy of the data: when a supervisor places or
@@ -257,7 +257,7 @@ function renderSites(){
         } catch(e){}
       }
       try {
-        sessionStorage.setItem('optivault-admin-view', 'true');
+        sessionStorage.setItem('nexvault-admin-view', 'true');
       } catch(e){}
       window.location.href = 'warehouse-floor.html?view=admin';
     });
