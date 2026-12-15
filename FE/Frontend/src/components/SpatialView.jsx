@@ -296,7 +296,7 @@ export default function SpatialView({
             O
           </span>
           <div>
-            <p className="sw-eyebrow">OPTIVAULT / SPATIAL WORKSPACE</p>
+            <p className="sw-eyebrow">NEXVAULT / SPATIAL WORKSPACE</p>
             <h2 title={warehouse.name}>{warehouse.name}</h2>
             <p>
               {warehouse.sector} · {readonly ? 'Read-only oversight' : 'Supervisor view'}

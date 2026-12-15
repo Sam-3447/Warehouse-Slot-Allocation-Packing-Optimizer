@@ -191,7 +191,7 @@ export default function WarehouseReports({ warehouse, onInspect, tourView, ...sn
     setLimit(10);
   };
   const exportFile = (content, suffix) =>
-    downloadCSV(content, `OptiVault_${warehouse.id}_${suffix}.csv`);
+    downloadCSV(content, `NEXVAULT_${warehouse.id}_${suffix}.csv`);
   return (
     <section className="warehouse-insights" aria-label="Warehouse reports">
       <div className="wi-heading">
@@ -519,7 +519,7 @@ function MovementHistory({ warehouse }) {
           onClick={() =>
             downloadCSV(
               movementsCSV(warehouse, rows),
-              `OptiVault_${warehouse.id}_Movements_filtered.csv`
+              `NEXVAULT_${warehouse.id}_Movements_filtered.csv`
             )
           }
         />
