@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OptiVault 3D — Warehouse Spatial View</title>
+<title>NEXVAULT 3D — Warehouse Spatial View</title>
 <meta name="description" content="Interactive 3D spatial model of the warehouse floor with 360-degree orbit, live slot telemetry, and inventory manifest export.">
 <link rel="stylesheet" href="css/floor.css">
 <style>
@@ -486,9 +486,9 @@
   <!-- 1. Top Application Bar -->
   <header class="top-bar">
     <div class="top-left">
-      <div class="brand-sq">O</div>
+      <div class="brand-sq">N</div>
       <div class="brand-title">
-        OptiVault
+        NEXVAULT
         <span class="breadcrumb-sep">/</span>
         <span id="whName">Warehouse in 3D</span>
       </div>
@@ -630,7 +630,7 @@ document.addEventListener('DOMContentLoaded', async function(){
   const returnLink = document.querySelector('a[href="warehouse-floor.html"]');
   if(returnLink){
     const isAdm = (typeof isCompanyAdminView === 'function' && isCompanyAdminView()) ||
-                  sessionStorage.getItem('optivault-admin-view') === 'true' ||
+                  sessionStorage.getItem('nexvault-admin-view') === 'true' ||
                   new URLSearchParams(window.location.search).get('view') === 'admin';
     if(isAdm){
       returnLink.href = 'warehouse-floor.html?view=admin';
@@ -823,7 +823,7 @@ function initCSVExport(){
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `OptiVault_${WAREHOUSE.id}_Inventory_Manifest.csv`);
+    link.setAttribute('download', `NEXVAULT_${WAREHOUSE.id}_Inventory_Manifest.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
