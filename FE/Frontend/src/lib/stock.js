@@ -117,7 +117,7 @@ export function waitingReasons(warehouse, units) {
     ),
   ];
 }
-const retryKey = (warehouseId) => 'optivault-stock-retry-v3-' + warehouseId;
+const retryKey = (warehouseId) => 'nexvault-stock-retry-v3-' + warehouseId;
 export function saveStockRetry(warehouseId, record) {
   sessionStorage.setItem(retryKey(warehouseId), JSON.stringify(record));
 }

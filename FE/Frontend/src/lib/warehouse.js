@@ -160,7 +160,7 @@ export function inventoryCSV(warehouse) {
   return '\uFEFF' + rows.map((row) => row.map(csvField).join(',')).join('\r\n');
 }
 export function exportCSV(warehouse) {
-  downloadCSV(inventoryCSV(warehouse), 'OptiVault_' + warehouse.id + '_Inventory.csv');
+  downloadCSV(inventoryCSV(warehouse), 'NEXVAULT_' + warehouse.id + '_Inventory.csv');
 }
 export function downloadCSV(content, filename) {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
