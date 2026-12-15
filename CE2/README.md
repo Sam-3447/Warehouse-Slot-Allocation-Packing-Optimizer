@@ -1,8 +1,8 @@
-# OPTIVAULT — Warehouse Management & Slot Allocation System
+# NEXVAULT — Warehouse Management & Slot Allocation System
 
 > **Full-Stack Project** · Node.js · Express 5 · MongoDB Atlas · Mongoose · JWT · Nodemailer · Vanilla JavaScript · HTML5 · CSS3
 
-**Live Demo:** [Open OptiVault](https://optivault-warehouse.vercel.app/)
+**Live Demo:** [Open NEXVAULT](https://nexvault-warehouse.vercel.app/)
 
 ---
 
@@ -10,18 +10,18 @@
 
 Companies running multiple warehouses need to place incoming stock efficiently, track occupancy across sites in real time, and make sure different types of users — company admins, warehouse supervisors, and the platform team that runs the whole system — only see and touch what's relevant to their role.
 
-OptiVault is an end-to-end warehouse management and slot optimization platform covering four connected areas:
+NEXVAULT is an end-to-end warehouse management and slot optimization platform covering four connected areas:
 
 - **Authentication & onboarding** — role-based sign in and company registration with MongoDB persistence and JWT security
 - **Warehouse floor** — a live slot map with an automatic allocation engine and real-time MongoDB synchronization, run by supervisors
 - **Company ledger** — a company-wide oversight and requisition dashboard for company admins
-- **Platform console** — an internal governance tool for the OptiVault team to approve, reject, or delete client companies and warehouses
+- **Platform console** — an internal governance tool for the NEXVAULT team to approve, reject, or delete client companies and warehouses
 
 ---
 
 ## 2. Solution Overview
 
-OptiVault pairs a high-performance **Node.js & Express REST API** connected to **MongoDB Atlas** with a responsive frontend built in **HTML, CSS and Vanilla JavaScript**. It features:
+NEXVAULT pairs a high-performance **Node.js & Express REST API** connected to **MongoDB Atlas** with a responsive frontend built in **HTML, CSS and Vanilla JavaScript**. It features:
 
 - Role-based authentication (`company-admin`, `supervisor`, `platform-admin`) backed by bcrypt password hashing and JWT
 - Transactional email dispatch via Nodemailer / SMTP for account approvals, slot assignments, and rejections
@@ -100,7 +100,7 @@ OptiVault pairs a high-performance **Node.js & Express REST API** connected to *
 
 ## 5. Backend REST API Endpoints
 
-The OptiVault server exposes **23 RESTful API endpoints** across 4 functional domains. All JSON responses adhere to a consistent `{ success: boolean, ... }` envelope format.
+The NEXVAULT server exposes **23 RESTful API endpoints** across 4 functional domains. All JSON responses adhere to a consistent `{ success: boolean, ... }` envelope format.
 
 | Domain | Base Path | Endpoints | Purpose |
 |---|---|:---:|---|
@@ -126,7 +126,7 @@ curl http://localhost:5001/api/health
 ```json
 {
   "status": "healthy",
-  "service": "OptiVault Backend",
+  "service": "NEXVAULT Backend",
   "timestamp": "2026-10-27T15:00:00.000Z",
   "uptimeSeconds": 1420,
   "database": "connected"
@@ -163,7 +163,7 @@ Content-Type: application/json
 
 ### 5.3 Platform Administration & Governance (`/api/admin`)
 
-Used by the OptiVault Platform Admin console ([`platform-admin.html`](file:///Users/karun/Desktop/untitled%20folder/OptiVault/platform-admin.html)) to govern company registrations, auto-provision facility rack maps, and maintain system queues.
+Used by the NEXVAULT Platform Admin console ([`platform-admin.html`](file:///Users/karun/Desktop/untitled%20folder/NEXVAULT/platform-admin.html)) to govern company registrations, auto-provision facility rack maps, and maintain system queues.
 
 | Method | Endpoint | Description | Request Body / Parameters | Access |
 |---|---|---|---|---|
@@ -315,19 +315,19 @@ The role is also displayed on the Sign In card so the user can see which access 
 
 ## 9. Storage & Session Architecture
 
-OptiVault implements a hybrid architecture: MongoDB Atlas is the persistent cloud system of record, while client storage (`localStorage` & `sessionStorage`) maintains the authenticated session and powers zero-latency cross-tab live synchronization.
+NEXVAULT implements a hybrid architecture: MongoDB Atlas is the persistent cloud system of record, while client storage (`localStorage` & `sessionStorage`) maintains the authenticated session and powers zero-latency cross-tab live synchronization.
 
 | Key | Purpose |
 |---|---|
-| `optivault-jwt` | Bearer JSON Web Token for authenticated REST API requests |
-| `optivault-session` | Currently authenticated user profile (`role`, `email`, `company`) |
-| `optivault-role` | Role selected on the landing page / Sign In pills |
-| `optivault-warehouse-<ID>` | Client-side cached slot map for a specific warehouse |
-| `optivault-active-warehouse` | Which warehouse a supervisor currently has open |
-| `optivault-unlocked` | Passcode-gate unlock state for the active warehouse |
-| `optivault-warehouse-requests` | Queue of open/delete warehouse requests |
-| `optivault-approved-warehouses` | Warehouses created via an approved request |
-| `optivault-removed-warehouses` | Warehouses removed via an approved deletion |
+| `nexvault-jwt` | Bearer JSON Web Token for authenticated REST API requests |
+| `nexvault-session` | Currently authenticated user profile (`role`, `email`, `company`) |
+| `nexvault-role` | Role selected on the landing page / Sign In pills |
+| `nexvault-warehouse-<ID>` | Client-side cached slot map for a specific warehouse |
+| `nexvault-active-warehouse` | Which warehouse a supervisor currently has open |
+| `nexvault-unlocked` | Passcode-gate unlock state for the active warehouse |
+| `nexvault-warehouse-requests` | Queue of open/delete warehouse requests |
+| `nexvault-approved-warehouses` | Warehouses created via an approved request |
+| `nexvault-removed-warehouses` | Warehouses removed via an approved deletion |
 
 ---
 
@@ -335,8 +335,8 @@ OptiVault implements a hybrid architecture: MongoDB Atlas is the persistent clou
 
 ### Platform Admin
 ```text
-Email:    admin@optivault.internal
-Password: optivault2026
+Email:    admin@nexvault.internal
+Password: nexvault2026
 Role:     platform-admin
 ```
 
@@ -412,7 +412,7 @@ A `pending` company cannot sign in until a platform admin approves it from the P
 
 After a successful registration:
 - Displays the registered company name
-- Generates a registration reference in the format `OV-YEAR-RANDOMNUMBER` (e.g. `OV-2026-4827`)
+- Generates a registration reference in the format `NV-YEAR-RANDOMNUMBER` (e.g. `NV-2026-4827`)
 - Plays an animated grid-clear transition before revealing the confirmation message
 - Links back to the main site and to Sign In
 
@@ -459,7 +459,7 @@ Zone-level utilization (racks grouped and ordered by distance from the dock) plu
 
 ## 18. Platform Console
 
-`platform-admin.html` / `js/platform.js` is the internal governance tool for the OptiVault team:
+`platform-admin.html` / `js/platform.js` is the internal governance tool for the NEXVAULT team:
 
 - **Company queue** — approve, decline, or delete new registrations. A declined or still-pending company cannot sign in.
 - **Warehouse request queue** — approving an *addition* request actually builds a new rack plan, generates a passcode, and adds the site to `WAREHOUSE_DIRECTORY`, so it immediately appears in the company's ledger and the supervisor's warehouse picker. Approving a *removal* request takes the site out of the directory.
@@ -523,10 +523,10 @@ All multi-column layouts collapse to single-column below ~900px (auth pages brea
 
 ## 23. Folder Structure
 
-OptiVault follows a clean, modular full-stack architecture. The backend adopts an MVC service pattern with Express and Mongoose, while the frontend sits cleanly at the root level:
+NEXVAULT follows a clean, modular full-stack architecture. The backend adopts an MVC service pattern with Express and Mongoose, while the frontend sits cleanly at the root level:
 
 ```text
-OptiVault/
+NEXVAULT/
 │
 ├── config/                    ← Database and external service initializers
 │   ├── db.js                  ← MongoDB Atlas connection via Mongoose
@@ -599,7 +599,7 @@ The company ledger and platform console listen for the browser's native `storage
 
 ## 25. Security & Authentication Architecture
 
-OptiVault implements industry-standard security safeguards:
+NEXVAULT implements industry-standard security safeguards:
 - **Password Encryption**: All passwords hashed using `bcryptjs` before persisting to MongoDB Atlas.
 - **Stateless Authorization**: JSON Web Tokens (JWT) signed with secret keys, verified on protected endpoints.
 - **Role-Based Access Control (RBAC)**: Enforces boundaries between `platform-admin`, `company-admin`, and `supervisor`.
@@ -618,8 +618,8 @@ OptiVault implements industry-standard security safeguards:
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/Sakshamv511/OptiVault.git
-   cd OptiVault
+   git clone https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer.git
+   cd Warehouse-Slot-Allocation-Packing-Optimizer
    ```
 
 2. **Install dependencies**:
@@ -631,10 +631,10 @@ OptiVault implements industry-standard security safeguards:
    Create a `.env` file in the root directory:
    ```env
    PORT=5001
-   MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/optivault?retryWrites=true&w=majority
+   MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/nexvault?retryWrites=true&w=majority
    JWT_SECRET=your_jwt_secret_key_here
-   PLATFORM_ADMIN_EMAIL=admin@optivault.internal
-   PLATFORM_ADMIN_PASSWORD=optivault2026
+   PLATFORM_ADMIN_EMAIL=admin@nexvault.internal
+   PLATFORM_ADMIN_PASSWORD=nexvault2026
    FRONTEND_URL=http://localhost:5001
    SMTP_HOST=smtp.ethereal.email
    SMTP_PORT=587
@@ -689,7 +689,7 @@ Company Ledger   Warehouse Picker  Platform Console
 
 ## 28. Application Flow Screenshots
 
-The screenshots below follow the main user journey through OptiVault, from the landing page and authentication to warehouse operations, company oversight, and platform administration.
+The screenshots below follow the main user journey through NEXVAULT, from the landing page and authentication to warehouse operations, company oversight, and platform administration.
 
 ### 28.1 Landing & Authentication
 
@@ -798,7 +798,7 @@ PLATFORM-LEVEL APPROVAL WORKFLOW (COMPANIES + WAREHOUSES)
 
 ---
 
-> **OptiVault — Warehouse Slot Allocation & Packing Optimization System**
+> **NEXVAULT — Warehouse Management & Slot Allocation System**
 >
 > *A frontend simulation of a multi-tenant warehouse platform: authentication, live slot allocation, company oversight, and platform administration — built entirely on HTML, CSS, Vanilla JavaScript, and LocalStorage.*
 
@@ -807,9 +807,9 @@ PLATFORM-LEVEL APPROVAL WORKFLOW (COMPANIES + WAREHOUSES)
 
 ## 31. Backend API Reference
 
-OptiVault's backend API is hosted at:
+NEXVAULT's backend API is hosted at:
 
-**Base URL:** `https://optivault-backend.onrender.com`
+**Base URL:** `https://nexvault-backend.onrender.com`
 
 Use these endpoints in Thunder Client or another API client. For requests with JSON payloads, set `Content-Type: application/json` and select **Body → JSON**. Replace placeholders such as `COMPANY_IDENTIFIER`, `COMPANY_NAME`, and `WAREHOUSE_ID` with actual values. URL-encode company names that contain spaces.
 
