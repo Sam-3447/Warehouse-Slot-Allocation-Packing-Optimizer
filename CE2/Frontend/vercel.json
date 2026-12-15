@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:match*",
-      "destination": "https://optivault-backend.onrender.com/api/:match*"
+      "destination": "https://nexvault-backend.onrender.com/api/:match*"
     }
   ]
 }
