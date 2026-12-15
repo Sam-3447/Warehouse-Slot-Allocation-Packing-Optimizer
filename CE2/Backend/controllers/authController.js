@@ -6,7 +6,7 @@ const { sendRegistrationReceivedEmail } = require('../utils/emailService');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const generateToken = (payload) => {
-  return jwt.sign(payload, process.env.JWT_SECRET || 'optivault_fallback_secret_key_2026', {
+  return jwt.sign(payload, process.env.JWT_SECRET || 'nexvault_fallback_secret_key_2026', {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   });
 };
@@ -47,7 +47,7 @@ const register = async (req, res, next) => {
 
     const year = new Date().getFullYear();
     const random = Math.floor(1000 + Math.random() * 9000);
-    const reference = `OV-${year}-${random}`;
+    const reference = `NV-${year}-${random}`;
 
     const company = await Company.create({
       name: companyName.trim(),
@@ -109,8 +109,8 @@ const login = async (req, res, next) => {
 
     const emailNormalized = email.trim().toLowerCase();
 
-    const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || 'admin@optivault.internal').toLowerCase();
-    const adminPass = process.env.PLATFORM_ADMIN_PASSWORD || 'optivault2026';
+    const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || 'admin@nexvault.internal').toLowerCase();
+    const adminPass = process.env.PLATFORM_ADMIN_PASSWORD || 'nexvault2026';
 
     // 1. Platform Admin login (matches email or role)
     if (role === 'platform-admin' || emailNormalized === adminEmail) {
@@ -118,7 +118,7 @@ const login = async (req, res, next) => {
         const token = generateToken({
           role: 'platform-admin',
           email: adminEmail,
-          company: 'OptiVault'
+          company: 'NEXVAULT'
         });
 
         return res.json({
@@ -127,7 +127,7 @@ const login = async (req, res, next) => {
           user: {
             role: 'platform-admin',
             email: adminEmail,
-            company: 'OptiVault'
+            company: 'NEXVAULT'
           }
         });
       }
@@ -242,7 +242,7 @@ const googleAuth = async (req, res, next) => {
     const emailNormalized = email.trim().toLowerCase();
 
     // Disallow Google sign-in for platform admin (must use email & password)
-    const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || 'admin@optivault.internal').toLowerCase();
+    const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || 'admin@nexvault.internal').toLowerCase();
     if (role === 'platform-admin' || emailNormalized === adminEmail || (process.env.ADMIN_EMAIL && emailNormalized === process.env.ADMIN_EMAIL.toLowerCase())) {
       return res.status(403).json({
         success: false,

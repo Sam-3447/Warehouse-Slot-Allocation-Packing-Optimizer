@@ -144,7 +144,7 @@ const decideCompany = async (req, res, next) => {
     // Trigger SMTP email sending
     let emailResult = null;
     try {
-      const appUrl = process.env.FRONTEND_URL || 'https://optivault-warehouse.vercel.app';
+      const appUrl = process.env.FRONTEND_URL || 'https://nexvault-warehouse.vercel.app';
 
       if (decision === 'approved') {
         emailResult = await sendApprovalEmail({

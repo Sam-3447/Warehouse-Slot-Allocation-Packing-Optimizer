@@ -319,7 +319,7 @@ exports.allocateStock = async (req, res, next) => {
         status: placed.length === quantity ? 'full' : placed.length > 0 ? 'partial' : 'failed'
       },
       performedBy: {
-        email: (req.user && req.user.email) || 'supervisor@optivault.internal',
+        email: (req.user && req.user.email) || 'supervisor@nexvault.internal',
         role: (req.user && req.user.role) || 'supervisor'
       }
     });
@@ -686,7 +686,7 @@ exports.transferStock = async (req, res, next) => {
         status: 'full'
       },
       performedBy: {
-        email: (req.user && req.user.email) || 'supervisor@optivault.internal',
+        email: (req.user && req.user.email) || 'supervisor@nexvault.internal',
         role: 'supervisor'
       }
     });
