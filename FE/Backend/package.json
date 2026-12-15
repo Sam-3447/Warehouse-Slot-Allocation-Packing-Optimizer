@@ -1,7 +1,7 @@
 {
-  "name": "@optivault/backend",
+  "name": "@nexvault/backend",
   "version": "3.0.0",
-  "description": "OptiVault CE3 Express API",
+  "description": "NEXVAULT CE3 Express API",
   "main": "server.js",
   "engines": {
     "node": ">=22.12.0"
@@ -15,16 +15,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sakshamv511/OptiVault.git"
+    "url": "git+https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/Sakshamv511/OptiVault/issues"
+    "url": "https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer/issues"
   },
-  "homepage": "https://github.com/Sakshamv511/OptiVault#readme",
+  "homepage": "https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer#readme",
   "dependencies": {
     "@vercel/functions": "3.12.2",
     "bcryptjs": "^3.0.3",

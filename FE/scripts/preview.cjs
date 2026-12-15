@@ -17,7 +17,7 @@ let repl, server;
     replSet: { count: 1, storageEngine: 'wiredTiger' },
     binary: { version: '8.2.1' },
   });
-  process.env.MONGODB_URI = repl.getUri('optivault_ce3_demo');
+  process.env.MONGODB_URI = repl.getUri('nexvault_ce3_demo');
   await mongoose.connect(process.env.MONGODB_URI);
   const app = require('../Backend/server');
   const Company = require('../Backend/models/Company');
