@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { BotIcon } from './OptiBot';
-import { sectionNames } from '../lib/optibot';
+import { BotIcon } from './NexBot';
+import { sectionNames } from '../lib/nexbot';
 import { coachPosition, spotlightRect } from '../lib/spotlight';
 
 export default function SpotlightTour({ bot, pane }) {
@@ -85,7 +85,7 @@ export default function SpotlightTour({ bot, pane }) {
     <dialog
       ref={dialog}
       className="ob-tour"
-      aria-label="OptiBot guided tour"
+      aria-label="NexBot guided tour"
       onCancel={(event) => {
         event.preventDefault();
         bot.end();
@@ -128,7 +128,7 @@ export default function SpotlightTour({ bot, pane }) {
             <BotIcon />
           </span>
           <div>
-            <strong>OptiBot</strong>
+            <strong>NexBot</strong>
             <span>{sectionNames[expected]}</span>
           </div>
           <span className="ob-step-count" aria-label="Tour progress">

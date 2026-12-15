@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { contextTopic, guideTopics, readGuide } from '../lib/optibot';
+import { contextTopic, guideTopics, readGuide } from '../lib/nexbot';
 import SpotlightTour from './SpotlightTour';
-import '../styles/optibot.css';
+import '../styles/nexbot.css';
 const read = (storage, key) => {
   try {
     return storage.getItem(key);
@@ -33,14 +33,14 @@ export function BotIcon() {
     </svg>
   );
 }
-export function useOptiBot({ user, warehouseId, pane, fullscreen, setPane, inspection, locked }) {
+export function useNexBot({ user, warehouseId, pane, fullscreen, setPane, inspection, locked }) {
   const navigate = useNavigate(),
     location = useLocation(),
     enabled = user.role === 'supervisor';
   const scope = encodeURIComponent(user.id || user.email) + '-' + user.role;
-  const runKey = 'optivault-guide-run-v3-' + scope + '-' + warehouseId;
-  const seenKey = 'optivault-guide-seen-v2-' + scope,
-    preferenceKey = 'ov-optibot-hide-v1-' + scope;
+  const runKey = 'nexvault-guide-run-v3-' + scope + '-' + warehouseId;
+  const seenKey = 'nexvault-guide-seen-v2-' + scope,
+    preferenceKey = 'nv-nexbot-hide-v1-' + scope;
   const [hidden, setHidden] = useState(() => read(localStorage, preferenceKey) === '1'),
     [seen, setSeen] = useState(() => read(sessionStorage, seenKey) === '1');
   const [active, setActive] = useState(() => (enabled ? readGuide(runKey) : null)),
@@ -142,14 +142,14 @@ export function useOptiBot({ user, warehouseId, pane, fullscreen, setPane, inspe
     },
   };
 }
-export function OptiBotLauncher({ bot, inspector = false, bottom = 22 }) {
+export function NexBotLauncher({ bot, inspector = false, bottom = 22 }) {
   return (
     <button
       ref={bot.launcher}
       className={'ob-launcher ' + (inspector ? 'ob-launcher-inspector' : 'ob-launcher-floating')}
       style={inspector ? undefined : { bottom }}
       type="button"
-      aria-label={inspector ? 'Guide this slot with OptiBot' : 'Open OptiBot guide'}
+      aria-label={inspector ? 'Guide this slot with NexBot' : 'Open NexBot guide'}
       aria-haspopup="dialog"
       aria-expanded={Boolean(bot.open || bot.active)}
       onClick={(e) =>
@@ -157,11 +157,11 @@ export function OptiBotLauncher({ bot, inspector = false, bottom = 22 }) {
       }
     >
       <BotIcon />
-      {!inspector && <span className="ob-launcher-label">OptiBot</span>}
+      {!inspector && <span className="ob-launcher-label">NexBot</span>}
     </button>
   );
 }
-function OptiBotMenu({ bot }) {
+function NexBotMenu({ bot }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const node = ref.current;
@@ -174,7 +174,7 @@ function OptiBotMenu({ bot }) {
     <dialog
       ref={ref}
       className="ob-menu"
-      aria-label="OptiBot guides"
+      aria-label="NexBot guides"
       onCancel={(e) => {
         e.preventDefault();
         bot.close();
@@ -197,13 +197,13 @@ function OptiBotMenu({ bot }) {
           <BotIcon />
         </span>
         <div>
-          <strong>OptiBot</strong>
+          <strong>NexBot</strong>
           <p>Your warehouse companion</p>
         </div>
         <button
           className="ob-icon-button"
           type="button"
-          aria-label="Close OptiBot"
+          aria-label="Close NexBot"
           onClick={bot.close}
         >
           ×
@@ -256,7 +256,7 @@ function OptiBotMenu({ bot }) {
     </dialog>
   );
 }
-export default function OptiBot({ bot, inspection, pane }) {
+export default function NexBot({ bot, inspection, pane }) {
   const [bottom, setBottom] = useState(22);
   useLayoutEffect(() => {
     if (!bot.fullscreen) {
@@ -280,15 +280,15 @@ export default function OptiBot({ bot, inspection, pane }) {
   if (!bot.enabled) return null;
   return createPortal(
     <>
-      {!inspection && !bot.active && <OptiBotLauncher bot={bot} bottom={bottom} />}
+      {!inspection && !bot.active && <NexBotLauncher bot={bot} bottom={bottom} />}
       {bot.invite && (
         <aside
           className="ob-invitation"
-          aria-label="OptiBot welcome"
+          aria-label="NexBot welcome"
           style={{ bottom: bottom + 76 }}
         >
           <div className="ob-invitation-title">
-            Hi, I’m OptiBot <span aria-hidden="true">✦</span>
+            Hi, I’m NexBot <span aria-hidden="true">✦</span>
           </div>
           <p>Want a quick tour of this warehouse?</p>
           <div className="ob-invitation-actions">
@@ -306,7 +306,7 @@ export default function OptiBot({ bot, inspection, pane }) {
           </div>
         </aside>
       )}
-      {bot.open && <OptiBotMenu bot={bot} />}
+      {bot.open && <NexBotMenu bot={bot} />}
       {bot.active && !bot.open && (
         <SpotlightTour bot={bot} pane={bot.fullscreen ? 'threed' : pane} />
       )}
