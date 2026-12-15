@@ -46,9 +46,39 @@ const applicationUrl = () => {
     throw new Error('Configure a valid public application URL.');
   return url.href.replace(/\/$/, '');
 };
+const socketRetryCodes = new Set(['ESOCKET', 'ECONNECTION', 'ETIMEDOUT']);
+const buildTransportConfig = (portOverride) => {
+  const service = (process.env.SMTP_SERVICE || '').trim();
+  const host = (process.env.SMTP_HOST || '').trim();
+  const user = (process.env.SMTP_USER || '').trim();
+  const rawPass = (process.env.SMTP_PASS || '').trim();
+  const pass =
+    service.toLowerCase() === 'gmail' || host.toLowerCase() === 'smtp.gmail.com'
+      ? rawPass.replace(/\s+/g, '')
+      : rawPass;
+  const port = portOverride || Number(process.env.SMTP_PORT) || 587;
+  const secure = port === 465 || (process.env.SMTP_SECURE === 'true' && port !== 587);
+
+  return {
+    ...(service
+      ? { service }
+      : {
+          host,
+          port,
+          secure,
+          ...(host ? { tls: { servername: host } } : {}),
+        }),
+    auth: { user, pass },
+    family: 4,
+    requireTLS: true,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  };
+};
 const sendMail = async ({ to, subject, html, text }) => {
-  const relayUrl = process.env.EMAIL_RELAY_URL;
-  const token = process.env.EMAIL_RELAY_SECRET;
+  const relayUrl = (process.env.EMAIL_RELAY_URL || '').trim();
+  const token = (process.env.EMAIL_RELAY_SECRET || '').trim();
 
   try {
     if (!isMailConfigured()) throw new Error('Account email delivery is not configured.');
@@ -63,27 +93,24 @@ const sendMail = async ({ to, subject, html, text }) => {
 
     if (!relayUrl || !token) {
       const nodemailer = require('nodemailer');
-      const transporter = nodemailer.createTransport({
-        ...(process.env.SMTP_SERVICE
-          ? { service: process.env.SMTP_SERVICE }
-          : {
-              host: process.env.SMTP_HOST,
-              port: Number(process.env.SMTP_PORT) || 587,
-              secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT) === 465,
-            }),
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-        requireTLS: true,
-        connectionTimeout: 5000,
-        greetingTimeout: 5000,
-        socketTimeout: 10000,
-      });
-      await transporter.sendMail({
-        from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+      const mailOptions = {
+        from: (process.env.EMAIL_FROM || process.env.SMTP_USER || '').trim(),
         to: recipients.join(', '),
         subject,
         html,
         text,
-      });
+      };
+      const primaryConfig = buildTransportConfig();
+      try {
+        await nodemailer.createTransport(primaryConfig).sendMail(mailOptions);
+      } catch (primaryError) {
+        const canRetryPort465 =
+          !process.env.SMTP_SERVICE &&
+          primaryConfig.port === 587 &&
+          socketRetryCodes.has(primaryError?.code);
+        if (!canRetryPort465) throw primaryError;
+        await nodemailer.createTransport(buildTransportConfig(465)).sendMail(mailOptions);
+      }
       return { success: true };
     }
     for (const recipient of recipients) {
@@ -140,12 +167,12 @@ const sendMail = async ({ to, subject, html, text }) => {
  * 1. Send Registration Received Confirmation (called in authController.js)
  */
 const sendRegistrationReceivedEmail = async ({ to, companyName, contactName, reference }) => {
-  const siteUrl = process.env.FRONTEND_URL || 'https://optivault-warehouse.vercel.app';
+  const siteUrl = process.env.FRONTEND_URL || 'https://nexvault-warehouse.vercel.app';
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; padding: 30px; color: #f8fafc;">
       <div style="max-width: 540px; margin: 0 auto; background: #1e293b; border-radius: 8px; padding: 30px; border: 1px solid #334155;">
-        <h2 style="color: #38bdf8; margin-top: 0;">OptiVault Application Received</h2>
+        <h2 style="color: #38bdf8; margin-top: 0;">NEXVAULT Application Received</h2>
         <p>Hello <strong>${escapeHtml(contactName || 'Team')}</strong>,</p>
         <p>We received your registration request for <strong>${escapeHtml(companyName)}</strong>.</p>
         <div style="background: #0f172a; border-left: 4px solid #38bdf8; padding: 12px 16px; margin: 20px 0;">
@@ -154,7 +181,7 @@ const sendRegistrationReceivedEmail = async ({ to, companyName, contactName, ref
         </div>
         <p style="font-size: 14px; color: #94a3b8;">Our Platform Administration team will review your warehouse profile. You will receive an email as soon as your account is approved.</p>
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #334155; font-size: 12px; color: #64748b;">
-          OptiVault B2B Automated Notification
+          NEXVAULT B2B Automated Notification
         </div>
       </div>
     </div>
@@ -162,7 +189,7 @@ const sendRegistrationReceivedEmail = async ({ to, companyName, contactName, ref
 
   return sendMail({
     to,
-    subject: `[OptiVault] Registration Received — ${escapeHtml(reference)}`,
+    subject: `[NEXVAULT] Registration Received — ${escapeHtml(reference)}`,
     html,
   });
 };
@@ -183,7 +210,7 @@ const sendApprovalEmail = async ({ to, companyName, contactName, appUrl }) => {
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; padding: 30px; color: #f8fafc;">
       <div style="max-width: 540px; margin: 0 auto; background: #1e293b; border-radius: 8px; padding: 30px; border: 1px solid #334155;">
         <span style="background: #065f46; color: #34d399; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">Approved</span>
-        <h2 style="color: #ffffff; margin-top: 12px;">Welcome to OptiVault, ${escapeHtml(companyName)}!</h2>
+        <h2 style="color: #ffffff; margin-top: 12px;">Welcome to NEXVAULT, ${escapeHtml(companyName)}!</h2>
         <p>Dear ${escapeHtml(contactName || 'Team')},</p>
         <p>Your registration for <strong>${escapeHtml(companyName)}</strong> has been reviewed and <strong>approved</strong> by the platform admin team.</p>
         <p>Your company workspace is active. You can now log in to manage your warehouse facilities and 2D slot inventory.</p>
@@ -191,7 +218,7 @@ const sendApprovalEmail = async ({ to, companyName, contactName, appUrl }) => {
           <a href="${loginUrl}" style="background: #38bdf8; color: #0f172a; padding: 12px 24px; border-radius: 6px; font-weight: bold; text-decoration: none; display: inline-block;">Log In to Company Workspace →</a>
         </div>
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #334155; font-size: 12px; color: #64748b;">
-          OptiVault Warehouse Optimization System
+          NEXVAULT — Warehouse Management & Slot Allocation System
         </div>
       </div>
     </div>
@@ -199,7 +226,7 @@ const sendApprovalEmail = async ({ to, companyName, contactName, appUrl }) => {
 
   return sendMail({
     to,
-    subject: `[OptiVault] Account Approved — ${escapeHtml(companyName)}`,
+    subject: `[NEXVAULT] Account Approved — ${escapeHtml(companyName)}`,
     html,
   });
 };
@@ -214,13 +241,13 @@ const sendRejectionEmail = async ({ to, companyName, contactName, reason }) => {
         <span style="background: #7f1d1d; color: #fca5a5; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">Status Update</span>
         <h2 style="color: #ffffff; margin-top: 12px;">Registration Update for ${escapeHtml(companyName)}</h2>
         <p>Dear ${escapeHtml(contactName || 'Applicant')},</p>
-        <p>Thank you for your interest in OptiVault. After review, we regret to inform you that your registration could not be approved at this time.</p>
+        <p>Thank you for your interest in NEXVAULT. After review, we regret to inform you that your registration could not be approved at this time.</p>
         <div style="background: #0f172a; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; font-size: 13px; color: #cbd5e1;">
           <strong>Review Note:</strong> ${escapeHtml(reason || 'Application criteria requirements were not met.')}
         </div>
         <p style="font-size: 13px; color: #94a3b8;">If you believe this was in error, please reach out to admin support.</p>
         <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #334155; font-size: 12px; color: #64748b;">
-          OptiVault Platform Administration
+          NEXVAULT Platform Administration
         </div>
       </div>
     </div>
@@ -228,7 +255,7 @@ const sendRejectionEmail = async ({ to, companyName, contactName, reason }) => {
 
   return sendMail({
     to,
-    subject: `[OptiVault] Application Status Update — ${escapeHtml(companyName)}`,
+    subject: `[NEXVAULT] Application Status Update — ${escapeHtml(companyName)}`,
     html,
   });
 };
@@ -236,22 +263,22 @@ const sendRejectionEmail = async ({ to, companyName, contactName, reason }) => {
 const sendAccountLink = async ({ to, name, purpose, token, reference }) => {
   const reset = purpose === 'reset-password';
   const url = `${applicationUrl()}/${reset ? 'reset-password' : 'verify-email'}#token=${token}`;
-  const title = reset ? 'Reset your OptiVault password' : 'Verify your company email';
+  const title = reset ? 'Reset your NEXVAULT password' : 'Verify your company email';
   const explanation = reset
     ? 'This single-use link expires in 30 minutes. If you did not request it, your password has not changed and you can ignore this email.'
     : 'Your application has been received. Verify this email address to complete the email step; platform approval is separate. This single-use link expires in 24 hours.';
   return sendMail({
     to,
-    subject: `[OptiVault] ${title}`,
+    subject: `[NEXVAULT] ${title}`,
     text: `Hello ${name || 'there'},\n\n${explanation}\n\n${url}\n${reference ? 'Application reference: ' + reference : ''}`,
-    html: `<div style="background:#f7f5ee;padding:32px;font-family:Arial,sans-serif;color:#172e38"><div style="max-width:520px;margin:auto;background:#fffdf8;padding:32px;border:1px solid #dcded2"><p style="color:#ad5839;font-weight:bold">OPTIVAULT</p><h2>${title}</h2><p>Hello ${escapeHtml(name || 'there')},</p><p style="line-height:1.7">${explanation}</p>${reference ? `<p>Application reference: <strong>${escapeHtml(reference)}</strong></p>` : ''}<p style="margin:28px 0"><a href="${escapeHtml(url)}" style="background:#172e38;color:#fff;padding:14px 20px;text-decoration:none;display:inline-block">${reset ? 'Reset password' : 'Verify email'}</a></p><p style="font-size:12px;color:#69736e">If the button does not work, copy this link into your browser:</p><p style="word-break:break-all;font-size:12px">${escapeHtml(url)}</p></div></div>`,
+    html: `<div style="background:#f7f5ee;padding:32px;font-family:Arial,sans-serif;color:#172e38"><div style="max-width:520px;margin:auto;background:#fffdf8;padding:32px;border:1px solid #dcded2"><p style="color:#ad5839;font-weight:bold">NEXVAULT</p><h2>${title}</h2><p>Hello ${escapeHtml(name || 'there')},</p><p style="line-height:1.7">${explanation}</p>${reference ? `<p>Application reference: <strong>${escapeHtml(reference)}</strong></p>` : ''}<p style="margin:28px 0"><a href="${escapeHtml(url)}" style="background:#172e38;color:#fff;padding:14px 20px;text-decoration:none;display:inline-block">${reset ? 'Reset password' : 'Verify email'}</a></p><p style="font-size:12px;color:#69736e">If the button does not work, copy this link into your browser:</p><p style="word-break:break-all;font-size:12px">${escapeHtml(url)}</p></div></div>`,
   });
 };
 const sendPasswordChanged = ({ to, name }) =>
   sendMail({
     to,
-    subject: '[OptiVault] Your password was changed',
-    text: `Hello ${name || 'there'},\nYour OptiVault password has been changed and previous company sessions have ended. If this was not you, contact your platform administrator immediately.`,
+    subject: '[NEXVAULT] Your password was changed',
+    text: `Hello ${name || 'there'},\nYour NEXVAULT password has been changed and previous company sessions have ended. If this was not you, contact your platform administrator immediately.`,
   });
 
 module.exports = {
