@@ -44,7 +44,7 @@ const request = (endpoint, options = {}, data = null) => {
 
 async function runTests() {
   console.log('==================================================');
-  console.log('  STARTING OPTIVAULT AUTHENTICATION & SMTP WORKFLOW TESTS');
+  console.log('  STARTING NEXVAULT AUTHENTICATION & SMTP WORKFLOW TESTS');
   console.log('==================================================\n');
 
   try {
@@ -128,7 +128,7 @@ async function runTests() {
       const mongoose = require('mongoose');
       const Company = require('../models/Company');
       const Slot = require('../models/Slot');
-      await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/optivault');
+      await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nexvault');
       await Company.deleteMany({ email: { $in: [testEmailA, testEmailB] } });
       await Slot.deleteMany({ warehouseId: { $in: ['WH-STA1', 'WH-STA2', 'WH-STA3'] } });
       await mongoose.disconnect();
