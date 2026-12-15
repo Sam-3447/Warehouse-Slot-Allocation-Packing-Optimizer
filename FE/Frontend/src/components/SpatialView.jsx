@@ -293,7 +293,7 @@ export default function SpatialView({
       <header className="sw-header">
         <div className="sw-identity">
           <span className="sw-mark" aria-hidden="true">
-            O
+            N
           </span>
           <div>
             <p className="sw-eyebrow">NEXVAULT / SPATIAL WORKSPACE</p>
