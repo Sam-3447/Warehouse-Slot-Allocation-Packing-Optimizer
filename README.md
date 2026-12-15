@@ -195,7 +195,7 @@ Use the schematic 3D map to orient yourself, focus on a rack, search for stock, 
 
 The floating bot highlights one important feature at a time. Each step explains **what the feature does and how it helps the warehouse**. The supervisor can move forward, go back, close the guide, or choose help for a particular section.
 
-![NexBot spotlight walkthrough highlighting warehouse capacity](FE/screenshots/current/16-optibot-guide.png)
+![NexBot spotlight walkthrough highlighting warehouse capacity](FE/screenshots/current/16-nexbot-guide.png)
 
 ## How stock allocation works
 
