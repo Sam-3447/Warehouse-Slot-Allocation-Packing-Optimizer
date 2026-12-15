@@ -1,12 +1,14 @@
 # NEXVAULT — Warehouse Management & Slot Allocation System
 
 ### Your warehouse. In good order.
-# Project Link -> optivault-warehouse.vercel.app
+
+**Project Link:** [optivault-warehouse.vercel.app](https://optivault-warehouse.vercel.app)
+
 **NEXVAULT is a B2B warehouse management application built with React, Node.js, Express, and MongoDB.** It connects company onboarding, warehouse access, stock allocation, inventory movement, reporting, and visual inspection in one workspace.
 
 Each client company manages its own warehouses. Company administrators oversee facilities, supervisors handle stock operations, and platform administrators review applications and warehouse requests.
 
-[Live website](https://nexvault-warehouse.vercel.app) · [GitHub repository](https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer) · [Local setup](#local-setup) · [Screenshot walkthrough](#screenshot-walkthrough) · [Handled edge cases](#handled-edge-cases)
+[Live website](https://optivault-warehouse.vercel.app) · [GitHub repository](https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer) · [Local setup](#local-setup) · [Screenshot walkthrough](#screenshot-walkthrough) · [Handled edge cases](#handled-edge-cases)
 
 ![NEXVAULT React landing page with its illustrated warehouse](FE/screenshots/current/01-landing.png)
 
@@ -289,12 +291,12 @@ NEXVAULT/
 │   │   ├── tests/              # Backend regression tests
 │   │   └── server.js
 │   ├── api/index.js            # Vercel serverless entry
+│   ├── screenshots/current/    # Current React walkthrough screenshots
 │   ├── scripts/                # Development, build, isolated demonstration
 │   ├── .env.example            # Configuration template; contains no live credentials
 │   ├── package.json            # Shared workspace commands
 │   ├── package-lock.json
 │   └── vercel.json
-├── FE/screenshots/current/        # Current React walkthrough screenshots
 ├── .gitignore
 └── README.md
 ```
@@ -506,11 +508,11 @@ npm run test:ui
 npm run build:vercel
 ```
 
-**Verification on 9 December 2026:**
+**Verification on 15 December 2026:**
 
 | Check | Result |
 | --- | --- |
-| Backend regression suite | 51 tests passed |
+| Backend regression suite | 52 tests passed |
 | Frontend regression suite | 148 tests passed across 13 test files |
 | Vercel production build | Passed |
 
