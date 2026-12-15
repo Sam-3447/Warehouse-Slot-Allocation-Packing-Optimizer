@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { AUTH_KEY } from './lib/api';
 
-const user = { role: 'platform-admin', email: 'admin@example.test', company: 'OptiVault' };
+const user = { role: 'platform-admin', email: 'admin@example.test', company: 'NEXVAULT' };
 let companies, sites, requests, calls, readError, writeError, emailFailure, heldWrite;
 beforeEach(() => {
   companies = [
@@ -14,7 +14,7 @@ beforeEach(() => {
       email: 'pending@example.test',
       contact: 'Priya',
       status: 'pending',
-      reference: 'OV-PENDING',
+      reference: 'NV-PENDING',
       requestedWarehouses: 2,
       warehouses: [],
       createdAt: '2026-12-06T08:00:00Z',
@@ -286,7 +286,7 @@ it('blocks occupied warehouse removal and updates its check when data refreshes'
   expect(screen.getByRole('button', { name: 'Confirm approval', exact: true })).toBeDisabled();
   expect(screen.getByText(/Removal is currently blocked/)).toBeVisible();
   sites[0].stats = { ...sites[0].stats, emptySlots: 10, pending: 0, usedLitres: 0 };
-  fireEvent(window, new Event('optivault:data'));
+  fireEvent(window, new Event('nexvault:data'));
   expect(
     await screen.findByText(/The server checks that inventory and waiting stock are empty/)
   ).toBeVisible();
@@ -341,7 +341,7 @@ it('prevents a second decision when another review is received while the dialog 
   await openRequest();
   await userEvent.click(screen.getByRole('button', { name: 'Approve addition', exact: true }));
   requests[0] = { ...requests[0], status: 'approved' };
-  fireEvent(window, new Event('optivault:data'));
+  fireEvent(window, new Event('nexvault:data'));
   expect(await screen.findByText(/This record has already been reviewed/)).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Confirm approval', exact: true })).toBeNull();
   expect(writes()).toHaveLength(0);

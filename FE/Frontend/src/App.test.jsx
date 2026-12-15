@@ -57,7 +57,7 @@ beforeEach(() => {
       } else if (url === '/api/auth/register')
         data = {
           success: true,
-          reference: 'OV-TEST',
+          reference: 'NV-TEST',
           company: { name: JSON.parse(options.body).companyName },
         };
       else if (url.startsWith('/api/warehouse/company/')) data.warehouses = [site];
@@ -130,7 +130,7 @@ describe('React routes and workflows', () => {
     expect(screen.getByRole('dialog', { name: 'How are you signing in?' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /Company workspace/ }));
     await userEvent.click(screen.getByRole('link', { name: /Supervisor — warehouse floor/ }));
-    expect(await screen.findByRole('heading', { name: 'Sign in to OptiVault' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Sign in to NEXVAULT' })).toBeVisible();
   });
   it('lets visitors pause and resume warehouse animation', async () => {
     const { container } = mount('/');
@@ -139,7 +139,7 @@ describe('React routes and workflows', () => {
       'aria-pressed',
       'true'
     );
-    expect(container.querySelector('.ov-landing')).toHaveAttribute('data-paused', 'true');
+    expect(container.querySelector('.nv-landing')).toHaveAttribute('data-paused', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Resume warehouse animation' }));
     expect(screen.getByRole('button', { name: 'Pause warehouse animation' })).toHaveAttribute(
       'aria-pressed',
@@ -148,19 +148,19 @@ describe('React routes and workflows', () => {
   });
   it('opens one FAQ answer at a time and supports closing it with the keyboard', async () => {
     mount('/');
-    const first = screen.getByRole('button', { name: 'What is OptiVault?', exact: true });
+    const first = screen.getByRole('button', { name: 'What is NEXVAULT?', exact: true });
     const second = screen.getByRole('button', { name: 'How do I get started?', exact: true });
     expect(first).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('region', { name: 'What is OptiVault?' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'What is NEXVAULT?' })).toBeNull();
     await userEvent.click(first);
     expect(first).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('region', { name: 'What is OptiVault?' })).toHaveTextContent(
-      'warehouse-management software'
+    expect(screen.getByRole('region', { name: 'What is NEXVAULT?' })).toHaveTextContent(
+      'warehouse management and slot allocation system'
     );
     await userEvent.click(second);
     expect(first).toHaveAttribute('aria-expanded', 'false');
     expect(second).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.queryByRole('region', { name: 'What is OptiVault?' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'What is NEXVAULT?' })).toBeNull();
     expect(screen.getByRole('region', { name: 'How do I get started?' })).toHaveTextContent(
       'Create a company account'
     );
@@ -214,7 +214,7 @@ describe('React routes and workflows', () => {
       expect(
         screen.getByRole('button', { name: 'Animations paused for reduced motion' })
       ).toBeDisabled();
-      expect(container.querySelector('.ov-landing')).toHaveAttribute('data-paused', 'true');
+      expect(container.querySelector('.nv-landing')).toHaveAttribute('data-paused', 'true');
       expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         /Your warehouse\..*In good order\./
@@ -233,7 +233,7 @@ describe('React routes and workflows', () => {
   });
   it('supports legacy sign-in URLs and remembers device only when selected', async () => {
     mount('/signin.html?role=supervisor');
-    await screen.findByRole('heading', { name: 'Sign in to OptiVault' });
+    await screen.findByRole('heading', { name: 'Sign in to NEXVAULT' });
     await userEvent.type(screen.getByLabelText('Organization email'), 'owner@test.invalid');
     await userEvent.type(screen.getByLabelText('Password', { selector: 'input' }), 'Password123!');
     await userEvent.click(screen.getByRole('button', { name: 'ENTER WORKSPACE →' }));
@@ -253,7 +253,7 @@ describe('React routes and workflows', () => {
   });
   it('returns to a requested 3D warehouse after sign-in and warehouse unlock', async () => {
     mount('/warehouses/WH-TEST/3d');
-    await screen.findByRole('heading', { name: 'Sign in to OptiVault' });
+    await screen.findByRole('heading', { name: 'Sign in to NEXVAULT' });
     await userEvent.type(screen.getByLabelText('Organization email'), 'owner@test.invalid');
     await userEvent.type(screen.getByLabelText('Password', { selector: 'input' }), 'Password123!');
     await userEvent.click(screen.getByRole('button', { name: 'ENTER WORKSPACE →' }));
@@ -337,13 +337,13 @@ describe('React routes and workflows', () => {
   it('sign-out clears the token, old session data and warehouse grants', async () => {
     auth();
     sessionStorage.setItem(GRANT_PREFIX + 'WH-TEST', 'grant');
-    localStorage.setItem('optivault-jwt', 'legacy');
+    localStorage.setItem('nexvault-jwt', 'legacy');
     mount('/warehouses');
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByRole('heading', { name: 'Sign in to OptiVault' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Sign in to NEXVAULT' })).toBeVisible();
     expect(sessionStorage.getItem(AUTH_KEY)).toBeNull();
     expect(sessionStorage.getItem(GRANT_PREFIX + 'WH-TEST')).toBeNull();
-    expect(localStorage.getItem('optivault-jwt')).toBeNull();
+    expect(localStorage.getItem('nexvault-jwt')).toBeNull();
   });
   it('registration rejects mismatched passwords before posting', async () => {
     mount('/signup');

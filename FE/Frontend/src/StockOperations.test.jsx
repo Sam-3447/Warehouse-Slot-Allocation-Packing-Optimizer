@@ -21,7 +21,7 @@ const unit = (ref, sku, volume = 10, weight = 1, fragile = false) => ({
   fragile,
   velocity: 'medium',
 });
-const retryKey = 'optivault-stock-retry-v3-WH-STOCK';
+const retryKey = 'nexvault-stock-retry-v3-WH-STOCK';
 beforeEach(() => {
   warehouse = {
     id: 'WH-STOCK',

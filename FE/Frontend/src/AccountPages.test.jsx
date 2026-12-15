@@ -20,7 +20,7 @@ beforeEach(() => {
   application = {
     name: 'Test company',
     email: user.email,
-    reference: 'OV-ACCOUNT-TEST',
+    reference: 'NV-ACCOUNT-TEST',
     status: 'pending',
     createdAt: '2026-12-06T08:00:00Z',
     emailVerificationRequired: true,

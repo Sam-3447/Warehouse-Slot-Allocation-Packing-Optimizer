@@ -276,7 +276,7 @@ it('filters request history and exposes full submitted details without rendering
     decidedAt: '2026-12-06T10:00:00Z',
     decisionNote: 'Location details confirmed.',
   };
-  fireEvent(window, new Event('optivault:data'));
+  fireEvent(window, new Event('nexvault:data'));
   expect(await within(detail).findByText('Approved', { exact: true })).toBeVisible();
   expect(within(detail).getByText('Location details confirmed.')).toBeVisible();
   await userEvent.click(within(detail).getByRole('button', { name: 'Close details' }));
