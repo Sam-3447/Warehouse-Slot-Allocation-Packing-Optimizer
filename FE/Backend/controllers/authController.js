@@ -89,7 +89,7 @@ const register = async (req, res, next) => {
         409,
         'A company is already registered with that email address. Sign in to check its status.'
       );
-    const reference = 'OV-' + require('crypto').randomUUID().toUpperCase();
+    const reference = 'NV-' + require('crypto').randomUUID().toUpperCase();
     const company = await Company.create({
       name: companyName.trim(),
       contact: contactName.trim(),
@@ -156,10 +156,10 @@ const login = async (req, res, next) => {
       return res.json({
         success: true,
         token: await sessions.issue(
-          { role: 'platform-admin', email: adminEmail, company: 'OptiVault' },
+          { role: 'platform-admin', email: adminEmail, company: 'NEXVAULT' },
           { remember: remember === true }
         ),
-        user: { role: 'platform-admin', email: adminEmail, company: 'OptiVault' },
+        user: { role: 'platform-admin', email: adminEmail, company: 'NEXVAULT' },
       });
     }
     const company = await credentials(normalized, password);

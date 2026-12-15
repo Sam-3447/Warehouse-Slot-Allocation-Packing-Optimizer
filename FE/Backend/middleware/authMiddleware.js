@@ -20,7 +20,7 @@ const protect = async (req, res, next) => {
         decoded.email !== process.env.PLATFORM_ADMIN_EMAIL.trim().toLowerCase()
       )
         throw httpError(401, 'Admin account is no longer configured.');
-      req.user = { role: decoded.role, email: decoded.email, company: 'OptiVault' };
+      req.user = { role: decoded.role, email: decoded.email, company: 'NEXVAULT' };
     } else {
       if (!['company-admin', 'supervisor'].includes(decoded.role))
         throw httpError(403, 'Invalid account role.');
