@@ -1,5 +1,5 @@
 /* =====================================================================
-   OPTIVAULT — WAREHOUSE PICKER
+   NEXVAULT — WAREHOUSE PICKER
 
    The supervisor signs in with the company account, which gets them
    this list. Getting into a warehouse needs that warehouse's own
@@ -317,7 +317,7 @@ function checkPasscode(){
   localStorage.setItem(FLOOR_KEYS.active, chosenWarehouse.id);
   localStorage.setItem(FLOOR_KEYS.unlocked, chosenWarehouse.id);
   try {
-    sessionStorage.removeItem('optivault-admin-view');
+    sessionStorage.removeItem('nexvault-admin-view');
   } catch(e){}
 
   const button = document.getElementById('passSubmit');
