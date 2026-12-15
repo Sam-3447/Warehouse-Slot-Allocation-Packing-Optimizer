@@ -1,7 +1,7 @@
 # NEXVAULT — Warehouse Management & Slot Allocation System
 
 ### Your warehouse. In good order.
-
+# Project Link -> optivault-warehouse.vercel.app
 **NEXVAULT is a B2B warehouse management application built with React, Node.js, Express, and MongoDB.** It connects company onboarding, warehouse access, stock allocation, inventory movement, reporting, and visual inspection in one workspace.
 
 Each client company manages its own warehouses. Company administrators oversee facilities, supervisors handle stock operations, and platform administrators review applications and warehouse requests.
