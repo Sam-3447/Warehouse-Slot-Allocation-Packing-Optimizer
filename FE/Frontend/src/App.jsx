@@ -20,7 +20,7 @@ function NotFound() {
   return (
     <PageState
       title="Page not found"
-      description="This link does not match an OptiVault page. Use your workspace or return to the home page."
+      description="This link does not match an NEXVAULT page. Use your workspace or return to the home page."
     >
       <Link to={user && ready ? destination(user.role) : '/signin'}>
         {user && ready ? 'Open workspace' : 'Sign in'}

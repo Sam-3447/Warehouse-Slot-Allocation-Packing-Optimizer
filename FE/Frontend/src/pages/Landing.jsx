@@ -78,8 +78,8 @@ const examples = Array.from({ length: 24 }, (_, index) => ({
 }));
 const questions = [
   [
-    'What is OptiVault?',
-    'OptiVault is warehouse-management software for companies that own or operate their facilities. It brings stock placement, warehouse capacity, inventory movements and spatial visibility into one workspace.',
+    'What is NEXVAULT?',
+    'NEXVAULT is a warehouse management and slot allocation system for companies that own or operate their facilities. It brings stock placement, warehouse capacity, inventory movements and spatial visibility into one workspace.',
   ],
   [
     'How do I get started?',
@@ -189,10 +189,10 @@ export default function Landing() {
   const [open, setOpen] = useState(false);
   const [accessStep, setAccessStep] = useState('root');
   const [openQuestion, setOpenQuestion] = useState(null);
-  const [dark, setDark] = useState(() => localStorage.getItem('optivault-theme') === 'dark');
+  const [dark, setDark] = useState(() => localStorage.getItem('nexvault-theme') === 'dark');
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    localStorage.setItem('optivault-theme', dark ? 'dark' : 'light');
+    localStorage.setItem('nexvault-theme', dark ? 'dark' : 'light');
   }, [dark]);
   useEffect(() => {
     if (!menuOpen) return;
@@ -207,7 +207,7 @@ export default function Landing() {
     const before = description?.content;
     if (description)
       description.content =
-        'Bring warehouse stock, capacity and inventory movements into one clear workspace. Explore OptiVault allocation and interactive 3D warehouse visibility.';
+        'Bring warehouse stock, capacity and inventory movements into one clear workspace. Explore NEXVAULT allocation and interactive 3D warehouse visibility.';
     return () => {
       if (description) description.content = before;
     };
@@ -221,16 +221,16 @@ export default function Landing() {
   const animationPaused = paused || reducedMotion;
   return (
     <Theme name="styles" title="Warehouse management, in good order">
-      <div className="ov-landing" ref={root} data-paused={animationPaused}>
+      <div className="nv-landing" ref={root} data-paused={animationPaused}>
         <a className="lp-skip" href="#main-content">
           Skip to content
         </a>
         <header className="lp-header">
           <div className="lp-container lp-header-inner">
-            <a className="lp-brand" href="#top" aria-label="OptiVault home">
+            <a className="lp-brand" href="#top" aria-label="NEXVAULT home">
               <Mark />
               <span>
-                Opti<span>Vault</span>
+                NEX<span>VAULT</span>
               </span>
             </a>
             <nav
@@ -684,7 +684,7 @@ export default function Landing() {
                 <LineIcon name="layers" size={21} />
                 <p>
                   <strong>Connections that belong in the workflow.</strong> Ecommerce and carrier
-                  integrations are also planned. Current warehouse work runs through OptiVault’s own
+                  integrations are also planned. Current warehouse work runs through NEXVAULT’s own
                   application.
                 </p>
               </div>
@@ -776,10 +776,10 @@ export default function Landing() {
           <div className="lp-container">
             <div className="lp-footer-top">
               <div className="lp-footer-brand">
-                <a className="lp-brand" href="#top" aria-label="OptiVault home">
+                <a className="lp-brand" href="#top" aria-label="NEXVAULT home">
                   <Mark />
                   <span>
-                    Opti<span>Vault</span>
+                    NEX<span>VAULT</span>
                   </span>
                 </a>
                 <p>
@@ -809,7 +809,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="lp-footer-bottom">
-              <span>© {new Date().getFullYear()} OptiVault</span>
+              <span>© {new Date().getFullYear()} NEXVAULT</span>
               <span>Built for the space behind your business.</span>
               <a href="#top">Back to top</a>
             </div>
@@ -820,7 +820,7 @@ export default function Landing() {
         <Modal
           variant="access-dialog"
           title={accessStep === 'root' ? 'How are you signing in?' : 'Choose your workspace role.'}
-          eyebrow="OPTIVAULT ACCESS"
+          eyebrow="NEXVAULT ACCESS"
           subtitle="Choose the workspace you want to enter."
           onClose={() => {
             setOpen(false);
@@ -886,7 +886,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="am-foot">
-            <span>NEW TO OPTIVAULT?</span>
+            <span>NEW TO NEXVAULT?</span>
             <Link to="/signup">Register your company</Link>
           </div>
         </Modal>

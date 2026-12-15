@@ -17,7 +17,7 @@ export function AuthShell({ signup, title, intro, children }) {
       <div className="page-grid" aria-hidden="true" />
       <header className="signin-header">
         <Link to="/" className="logo">
-          OPTI<span>VAULT</span>
+          NEX<span>VAULT</span>
         </Link>
         <div className="header-status">
           <span className="status-item">
@@ -261,14 +261,14 @@ export function SignIn({ platform = false }) {
         {role === 'platform-admin' ? 'PLATFORM ADMINISTRATION' : 'WELCOME BACK'}
       </div>
       <h2>
-        {role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to OptiVault'}
+        {role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to NEXVAULT'}
       </h2>
       <p className="sub">
         {role === 'platform-admin'
           ? 'Use your configured platform administrator credentials.'
           : 'Use the company email registered to your workspace.'}
       </p>
-      {sessionStorage.getItem('optivault-session-ended') && (
+      {sessionStorage.getItem('nexvault-session-ended') && (
         <p className="account-notice" role="status">
           Your session ended. Sign in again to continue.
         </p>
