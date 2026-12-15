@@ -26,13 +26,13 @@ export function useQuery(load, deps = [], interval = 15000) {
     };
     const timer = interval ? setInterval(update, interval) : null;
     window.addEventListener('focus', update);
-    window.addEventListener('optivault:data', update);
+    window.addEventListener('nexvault:data', update);
     return () => {
       active = false;
       controller.abort();
       clearInterval(timer);
       window.removeEventListener('focus', update);
-      window.removeEventListener('optivault:data', update);
+      window.removeEventListener('nexvault:data', update);
     };
   }, [...deps, version]);
   return { ...state, reload: () => setVersion((v) => v + 1) };

@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
       api('/api/auth/logout', { method: 'POST', token }).catch(() => {});
     clearSession();
     setSessionRole(role);
-    if (options.expired) sessionStorage.setItem('optivault-session-ended', '1');
+    if (options.expired) sessionStorage.setItem('nexvault-session-ended', '1');
     setAuth(null);
     setReady(true);
     setSessionError(null);
@@ -69,10 +69,10 @@ export function AuthProvider({ children }) {
         setReady(false);
       }
     };
-    window.addEventListener('optivault:unauthorized', invalid);
+    window.addEventListener('nexvault:unauthorized', invalid);
     window.addEventListener('storage', storage);
     return () => {
-      window.removeEventListener('optivault:unauthorized', invalid);
+      window.removeEventListener('nexvault:unauthorized', invalid);
       window.removeEventListener('storage', storage);
     };
   }, [auth?.user?.role, sessionRole]);

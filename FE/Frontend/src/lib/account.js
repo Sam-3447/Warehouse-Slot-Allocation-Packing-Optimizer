@@ -1,4 +1,4 @@
-export const APPLICATION_KEY = 'optivault-application-v3';
+export const APPLICATION_KEY = 'nexvault-application-v3';
 export function applicationToken() {
   return sessionStorage.getItem(APPLICATION_KEY) || '';
 }

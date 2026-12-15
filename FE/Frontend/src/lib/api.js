@@ -1,5 +1,5 @@
-export const AUTH_KEY = 'optivault-auth-v3';
-export const GRANT_PREFIX = 'optivault-grant-v3-';
+export const AUTH_KEY = 'nexvault-auth-v3';
+export const GRANT_PREFIX = 'nexvault-grant-v3-';
 export function savedAuth() {
   try {
     return JSON.parse(sessionStorage.getItem(AUTH_KEY) || localStorage.getItem(AUTH_KEY) || 'null');
@@ -10,7 +10,7 @@ export function savedAuth() {
 export function clearSession() {
   for (const storage of [localStorage, sessionStorage])
     for (const key of Object.keys(storage))
-      if (key.startsWith('optivault-') && key !== 'optivault-theme') storage.removeItem(key);
+      if (key.startsWith('nexvault-') && key !== 'nexvault-theme') storage.removeItem(key);
 }
 export class ApiError extends Error {
   constructor(message, status, data = {}) {
@@ -45,7 +45,7 @@ export async function api(
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
     if (res.status === 401 && !path.startsWith('/api/auth/'))
-      window.dispatchEvent(new Event('optivault:unauthorized'));
+      window.dispatchEvent(new Event('nexvault:unauthorized'));
     throw new ApiError(
       data.message ||
         (res.status === 429
@@ -61,7 +61,7 @@ export async function stockAction(action, warehouseId, body) {
   const path = '/api/warehouse/' + action,
     payload = { warehouseId, ...body };
   const identity = savedAuth()?.user?.email + path + JSON.stringify(payload);
-  const storageKey = 'optivault-operation-v3-' + encodeURIComponent(identity);
+  const storageKey = 'nexvault-operation-v3-' + encodeURIComponent(identity);
   const key = pending.get(identity) || sessionStorage.getItem(storageKey) || crypto.randomUUID();
   sessionStorage.setItem(storageKey, key);
   pending.set(identity, key);
@@ -79,7 +79,7 @@ export async function stockAction(action, warehouseId, body) {
       );
     pending.delete(identity);
     sessionStorage.removeItem(storageKey);
-    window.dispatchEvent(new Event('optivault:data'));
+    window.dispatchEvent(new Event('nexvault:data'));
     return result;
   } catch (err) {
     if (err.status && err.status < 500 && err.status !== 408) {
