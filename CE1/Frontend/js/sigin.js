@@ -1,17 +1,17 @@
 /* ==========================================================
-   OPTIVAULT — Sign In / Sign Up page interactions
+   NEXVAULT — Sign In / Sign Up page interactions
    All user and company authentication is handled via MongoDB backend.
    Browser storage retains only the active login session & JWT token.
    ========================================================== */
 
 /* ---------- storage keys, kept in one place ---------- */
 const STORAGE = {
-  role:      'optivault-role',
-  session:   'optivault-session'
+  role:      'nexvault-role',
+  session:   'nexvault-session'
 };
 
 // Purge any legacy mock company database from browser storage
-try { localStorage.removeItem('optivault-companies'); } catch(e){}
+try { localStorage.removeItem('nexvault-companies'); } catch(e){}
 
 /* ---------- where each role goes after a good sign-in ---------- */
 const ROLE_DESTINATIONS = {
@@ -183,7 +183,7 @@ async function checkCredentials(role, emailValue, passwordValue){
     });
     const data = await res.json();
     if(res.ok && data.success && data.token){
-      try { localStorage.setItem('optivault-jwt', data.token); } catch(err){}
+      try { localStorage.setItem('nexvault-jwt', data.token); } catch(err){}
       return {
         ok: true,
         session: data.user
@@ -245,7 +245,7 @@ function showRoleOnCard(role){
       badge: 'PLATFORM ADMIN',
       desc: 'Routes to platform administration console (approvals & metrics).',
       emailLabel: 'ADMIN EMAIL',
-      placeholder: 'admin@optivault.internal'
+      placeholder: 'admin@nexvault.internal'
     }
   };
 
@@ -404,7 +404,7 @@ function initSignUpForm(){
         return;
       }
 
-      const ref = data.reference || ('OV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
+      const ref = data.reference || ('NV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
       const refSlot = document.getElementById('successRef');
       if (refSlot) refSlot.textContent = ref;
 
@@ -490,7 +490,7 @@ function makeReference(){
   const now = new Date();
   const year = now.getFullYear();
   const random = Math.floor(1000 + Math.random() * 9000);
-  return `OV-${year}-${random}`;
+  return `NV-${year}-${random}`;
 }
 
 /* ==========================================================
@@ -608,7 +608,7 @@ async function handleGoogleAuthCallback(response) {
 
     // Existing approved company or platform admin: Save token and session
     if (data.token) {
-      try { localStorage.setItem('optivault-jwt', data.token); } catch (e) {}
+      try { localStorage.setItem('nexvault-jwt', data.token); } catch (e) {}
     }
 
     if (data.user) {
@@ -620,6 +620,6 @@ async function handleGoogleAuthCallback(response) {
     }
   } catch (err) {
     console.error('[Google Auth Error]', err);
-    showError(errorBox, 'Could not reach OptiVault server. Please check your internet connection.');
+    showError(errorBox, 'Could not reach NEXVAULT server. Please check your internet connection.');
   }
 }
