@@ -8,6 +8,8 @@ beforeEach(() => {
   process.env.SMTP_USER = '';
   process.env.SMTP_PASS = '';
   process.env.SMTP_HOST = '';
+  process.env.SMTP_PORT = '';
+  process.env.SMTP_SECURE = '';
   process.env.SMTP_SERVICE = '';
 });
 afterEach(() => mock.restoreAll());
@@ -93,4 +95,39 @@ test('unconfigured or malformed email settings are unavailable instead of report
     }),
     /valid public application URL/
   );
+});
+
+test('SMTP retries once over implicit TLS port 465 after an ESOCKET failure on port 587', async () => {
+  process.env.SMTP_HOST = 'smtp.gmail.com';
+  process.env.SMTP_PORT = '587';
+  process.env.SMTP_SECURE = 'true';
+  process.env.SMTP_USER = 'owner@example.test';
+  process.env.SMTP_PASS = 'abcd efgh ijkl mnop';
+  const configs = [];
+  const nodemailer = require('nodemailer');
+  mock.method(nodemailer, 'createTransport', (config) => {
+    configs.push(config);
+    return {
+      sendMail: async () => {
+        if (config.port === 587) {
+          throw Object.assign(new Error('Socket closed unexpectedly'), { code: 'ESOCKET' });
+        }
+        return { accepted: ['owner@example.test'] };
+      },
+    };
+  });
+  const result = await email.sendAccountLink({
+    to: 'owner@example.test',
+    name: 'Owner',
+    purpose: 'verify-email',
+    token: 'd'.repeat(64),
+  });
+  assert.equal(result.success, true);
+  assert.equal(configs.length, 2);
+  assert.equal(configs[0].port, 587);
+  assert.equal(configs[0].secure, false);
+  assert.equal(configs[0].family, 4);
+  assert.equal(configs[0].auth.pass, 'abcdefghijklmnop');
+  assert.equal(configs[1].port, 465);
+  assert.equal(configs[1].secure, true);
 });

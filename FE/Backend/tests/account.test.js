@@ -51,7 +51,7 @@ before(
       replSet: { count: 1, storageEngine: 'wiredTiger' },
       binary: { version: '8.2.1' },
     });
-    await mongoose.connect(repl.getUri('optivault_account_tests'));
+    await mongoose.connect(repl.getUri('nexvault_account_tests'));
     await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
     mock.method(email, 'isMailConfigured', () => configured);
     mock.method(email, 'sendAccountLink', async (message) => {

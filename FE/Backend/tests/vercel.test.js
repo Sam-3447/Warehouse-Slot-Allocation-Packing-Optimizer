@@ -33,7 +33,7 @@ before(
       replSet: { count: 1, storageEngine: 'wiredTiger' },
       binary: { version: '8.2.1' },
     });
-    process.env.MONGODB_URI = repl.getUri('optivault_vercel_tests');
+    process.env.MONGODB_URI = repl.getUri('nexvault_vercel_tests');
     const original = mongoose.connect.bind(mongoose);
     connect = mock.method(mongoose, 'connect', (...args) => original(...args));
   },

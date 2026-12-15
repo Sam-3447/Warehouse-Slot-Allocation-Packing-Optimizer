@@ -97,7 +97,7 @@ before(
       replSet: { count: 1, storageEngine: 'wiredTiger' },
       binary: { version: '8.2.1' },
     });
-    await mongoose.connect(repl.getUri('optivault_ce3_tests'));
+    await mongoose.connect(repl.getUri('nexvault_ce3_tests'));
     await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
   },
   { timeout: 180000 }
@@ -428,7 +428,7 @@ test('unlisted origins receive no CORS grant and backend source is not served', 
 test('health reports a database outage with HTTP 503', async () => {
   await mongoose.disconnect();
   await request(app).get('/api/health').expect(503);
-  await mongoose.connect(repl.getUri('optivault_ce3_tests'));
+  await mongoose.connect(repl.getUri('nexvault_ce3_tests'));
 });
 
 test('registration validates counts and blocks pending logins before approval', async () => {
