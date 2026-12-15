@@ -1,7 +1,7 @@
 {
-  "name": "optivault",
+  "name": "nexvault",
   "version": "1.0.0",
-  "description": "OptiVault — Warehouse Slot Allocation & Packing Optimizer",
+  "description": "NEXVAULT — Warehouse Management & Slot Allocation System",
   "scripts": {
     "start": "node Backend/server.js",
     "dev": "nodemon Backend/server.js",
