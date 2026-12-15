@@ -1,9 +1,9 @@
-# Render Blueprint for OptiVault Backend Web Service
+# Render Blueprint for NEXVAULT Backend Web Service
 # Docs: https://render.com/docs/blueprint-spec
 
 services:
   - type: web
-    name: optivault-backend
+    name: nexvault-backend
     runtime: node
     rootDir: Backend
     plan: free
@@ -24,12 +24,12 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: FRONTEND_URL
-        value: https://optivault-warehouse.vercel.app
+        value: https://nexvault-warehouse.vercel.app
       - key: PLATFORM_ADMIN_EMAIL
-        value: admin@optivault.internal
+        value: admin@nexvault.internal
       - key: SENDGRID_API_KEY
         sync: false
       - key: SENDGRID_FROM_EMAIL
-        value: optivault601@gmail.com
+        value: nexvault601@gmail.com
       - key: EMAIL_SENDER_NAME
-        value: OptiVault Platform
+        value: NEXVAULT Platform

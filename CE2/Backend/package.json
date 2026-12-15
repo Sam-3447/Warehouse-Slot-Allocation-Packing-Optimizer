@@ -1,5 +1,5 @@
 {
-  "name": "optivault",
+  "name": "nexvault",
   "version": "1.0.0",
   "description": "> **Frontend Project** · HTML5 · CSS3 · Vanilla JavaScript · Bootstrap 5 · LocalStorage",
   "main": "server.js",
@@ -15,16 +15,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sakshamv511/OptiVault.git"
+    "url": "git+https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/Sakshamv511/OptiVault/issues"
+    "url": "https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer/issues"
   },
-  "homepage": "https://github.com/Sakshamv511/OptiVault#readme",
+  "homepage": "https://github.com/Sam-3447/Warehouse-Slot-Allocation-Packing-Optimizer#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
