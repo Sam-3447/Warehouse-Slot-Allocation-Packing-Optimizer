@@ -899,7 +899,7 @@ export default function Platform() {
         </main>
         <footer className="cw-footer">
           <span>
-            <strong>OptiVault</strong> · Platform administration
+            <strong>NEXVAULT</strong> · Platform administration
           </span>
           <span>Company approvals · warehouse review · site oversight</span>
         </footer>

@@ -784,7 +784,7 @@ export default function Company() {
         </main>
         <footer className="cw-footer">
           <span>
-            <strong>OptiVault</strong> · Company workspace
+            <strong>NEXVAULT</strong> · Company workspace
           </span>
           <span>Warehouse stock is read-only in this view.</span>
         </footer>
@@ -879,7 +879,7 @@ export default function Company() {
                       />
                       <p className="cw-field-help">
                         Choose 8–512 slots, in steps of 8. This is a request for warehouse setup in
-                        OptiVault.
+                        NEXVAULT.
                       </p>
                       <label className="react-field">
                         <span className="field-label field-title">Notes (optional)</span>

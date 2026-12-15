@@ -492,7 +492,7 @@ export default function SelectWarehouse() {
         </main>
         <footer className="cw-footer">
           <span>
-            <strong>OptiVault</strong> · Supervisor workspace
+            <strong>NEXVAULT</strong> · Supervisor workspace
           </span>
           <span>Company warehouses · operations access</span>
         </footer>

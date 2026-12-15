@@ -16,7 +16,7 @@ import StockOperations, {
   UnconfirmedStock,
 } from '../components/StockOperations';
 import { clearStockRetry, loadStockRetry, operationPayload, saveStockRetry } from '../lib/stock';
-import OptiBot, { useOptiBot, OptiBotLauncher } from '../components/OptiBot';
+import NexBot, { useNexBot, NexBotLauncher } from '../components/NexBot';
 export default function Warehouse({ fullscreen = false }) {
   const { user } = useAuth(),
     location = useLocation(),
@@ -98,7 +98,7 @@ function WarehouseInner({ warehouseId, fullscreen }) {
     summary = stats(w),
     flags = w ? suggestions(w) : [],
     entry = slotsOf(w).find((e) => e.slot.id === selected);
-  const bot = useOptiBot({
+  const bot = useNexBot({
     user,
     warehouseId,
     pane,
@@ -206,7 +206,7 @@ function WarehouseInner({ warehouseId, fullscreen }) {
         }
       >
         {!fullscreen && (
-          <Header title="OptiVault" subtitle={w ? w.name + ' · ' + w.sector : 'Warehouse'}>
+          <Header title="NEXVAULT" subtitle={w ? w.name + ' · ' + w.sector : 'Warehouse'}>
             <span className="live wf-snapshot-status">
               {q.error ? 'Update delayed' : 'Snapshot · 15s'}
             </span>
@@ -378,7 +378,7 @@ function WarehouseInner({ warehouseId, fullscreen }) {
           {entry && (
             <Modal
               variant="inspector-panel wf-inspector"
-              headingActions={!readonly && <OptiBotLauncher bot={bot} inspector />}
+              headingActions={!readonly && <NexBotLauncher bot={bot} inspector />}
               title={'Slot ' + entry.slot.id}
               subtitle={
                 entry.rack.name +
@@ -458,7 +458,7 @@ function WarehouseInner({ warehouseId, fullscreen }) {
               </div>
             </Modal>
           )}
-          {w && <OptiBot bot={bot} inspection={entry} pane={pane} />}
+          {w && <NexBot bot={bot} inspection={entry} pane={pane} />}
         </main>
       </div>
     </Theme>
