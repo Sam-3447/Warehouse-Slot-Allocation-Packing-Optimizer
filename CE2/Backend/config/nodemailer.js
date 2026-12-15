@@ -66,7 +66,7 @@ const initTransporter = async () => {
 
 const sendEmail = async ({ to, subject, html, text }) => {
   const mailer = await initTransporter();
-  const from = process.env.EMAIL_FROM || '"OptiVault Administration" <noreply@optivault.internal>';
+  const from = process.env.EMAIL_FROM || '"NEXVAULT Administration" <noreply@nexvault.internal>';
 
   const mailOptions = {
     from,
