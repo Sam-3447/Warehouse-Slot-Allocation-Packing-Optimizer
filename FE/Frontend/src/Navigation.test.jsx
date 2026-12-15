@@ -107,13 +107,13 @@ it.each(['company-admin', 'platform-admin', 'supervisor'])(
   'signs %s out to the correct portal and clears warehouse grants',
   async (role) => {
     auth(role);
-    localStorage.setItem('optivault-old-session', 'legacy-value');
+    localStorage.setItem('nexvault-old-session', 'legacy-value');
     sessionStorage.setItem(GRANT_PREFIX + site.id, 'navigation-grant');
     mount('/warehouses/WH-NAV');
     await screen.findByRole('heading', { name: 'Warehouse Floor', exact: true });
     await userEvent.click(screen.getByRole('button', { name: 'Sign out', exact: true }));
     await screen.findByRole('heading', {
-      name: role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to OptiVault',
+      name: role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to NEXVAULT',
       exact: true,
     });
     expect(window.location.pathname + window.location.search).toBe(
@@ -121,7 +121,7 @@ it.each(['company-admin', 'platform-admin', 'supervisor'])(
     );
     expect(sessionStorage.getItem(AUTH_KEY)).toBeNull();
     expect(sessionStorage.getItem(GRANT_PREFIX + site.id)).toBeNull();
-    expect(localStorage.getItem('optivault-old-session')).toBeNull();
+    expect(localStorage.getItem('nexvault-old-session')).toBeNull();
     expect(calls.filter((call) => call.url === '/api/auth/logout')).toHaveLength(1);
   }
 );
@@ -133,7 +133,7 @@ it.each(['company-admin', 'platform-admin'])(
     warehouseFailure = 401;
     mount('/warehouses/WH-NAV/3d?focus=A#rack');
     await screen.findByRole('heading', {
-      name: role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to OptiVault',
+      name: role === 'platform-admin' ? 'Platform administrator sign in' : 'Sign in to NEXVAULT',
       exact: true,
     });
     expect(window.location.pathname + window.location.search).toBe(
@@ -156,7 +156,7 @@ it.each(['company-admin', 'platform-admin'])(
 
 it('retains a requested destination while changing the sign-in role', async () => {
   mount('/warehouses/WH-NAV/3d?focus=A#rack');
-  await screen.findByRole('heading', { name: 'Sign in to OptiVault' });
+  await screen.findByRole('heading', { name: 'Sign in to NEXVAULT' });
   await userEvent.click(screen.getByRole('button', { name: /Company Admin/ }));
   await userEvent.click(screen.getByRole('button', { name: /Supervisor/ }));
   await userEvent.type(screen.getByLabelText('Organization email'), currentUser.email);

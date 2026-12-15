@@ -4,10 +4,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { AUTH_KEY, GRANT_PREFIX, clearSession } from './lib/api';
 import { coachPosition, spotlightRect } from './lib/spotlight';
-import { readGuide } from './lib/optibot';
+import { readGuide } from './lib/nexbot';
 
 let user, warehouse, calls;
-const guideKey = 'optivault-guide-run-v3-company-bot-supervisor-WH-BOT';
+const guideKey = 'nexvault-guide-run-v3-company-bot-supervisor-WH-BOT';
 beforeEach(() => {
   user = {
     id: 'company-bot',
@@ -96,14 +96,14 @@ const stockWrites = () =>
       options.method === 'POST' && /\/api\/warehouse\/(allocate|remove|transfer|reset)$/.test(url)
   );
 async function openHelp() {
-  await userEvent.click(screen.getByRole('button', { name: 'Open OptiBot guide' }));
-  return screen.findByRole('dialog', { name: 'OptiBot guides' });
+  await userEvent.click(screen.getByRole('button', { name: 'Open NexBot guide' }));
+  return screen.findByRole('dialog', { name: 'NexBot guides' });
 }
 async function start(name) {
   const menu = await openHelp();
   await userEvent.selectOptions(within(menu).getByLabelText('Help with a section'), name);
   await userEvent.click(within(menu).getByRole('button', { name: 'Start selected guide' }));
-  return screen.findByRole('dialog', { name: 'OptiBot guided tour' });
+  return screen.findByRole('dialog', { name: 'NexBot guided tour' });
 }
 async function target(name) {
   await waitFor(() =>
@@ -116,14 +116,14 @@ async function next() {
 
 it('offers a small optional greeting and keeps the floating bot after dismissal', async () => {
   const view = await mount();
-  expect(screen.getByRole('complementary', { name: 'OptiBot welcome' })).toBeVisible();
+  expect(screen.getByRole('complementary', { name: 'NexBot welcome' })).toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Maybe later' }));
-  expect(screen.queryByRole('complementary', { name: 'OptiBot welcome' })).toBeNull();
+  expect(screen.queryByRole('complementary', { name: 'NexBot welcome' })).toBeNull();
   view.unmount();
   await mount();
-  expect(screen.queryByRole('complementary', { name: 'OptiBot welcome' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Open OptiBot guide' })).toBeVisible();
+  expect(screen.queryByRole('complementary', { name: 'NexBot welcome' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Open NexBot guide' })).toBeVisible();
 });
 it('spotlights real features and moves through sections without performing stock actions', async () => {
   await mount();
@@ -146,7 +146,7 @@ it('spotlights real features and moves through sections without performing stock
     await target(name);
   }
   await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
-  expect(screen.queryByRole('dialog', { name: 'OptiBot guided tour' })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: 'NexBot guided tour' })).toBeNull();
   expect(document.documentElement.style.overflow).toBe('');
   expect(sessionStorage.getItem(guideKey)).toBeNull();
   expect(stockWrites()).toHaveLength(0);
@@ -156,9 +156,9 @@ it('defaults section help to the current page', async () => {
   await userEvent.click(screen.getByRole('button', { name: /REPORTS/ }));
   const menu = await openHelp();
   expect(within(menu).getByLabelText('Help with a section')).toHaveValue('reports');
-  await userEvent.click(screen.getByRole('button', { name: 'Close OptiBot' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Close NexBot' }));
   await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Open OptiBot guide' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Open NexBot guide' })).toHaveFocus()
   );
 });
 it('preserves a receiving draft through opening help and through three essential receiving spotlights', async () => {
@@ -212,7 +212,7 @@ it('restores a valid guide step after reloading and Escape returns to ordinary w
   await mount();
   await target('receive-submit');
   await userEvent.keyboard('{Escape}');
-  expect(screen.queryByRole('dialog', { name: 'OptiBot guided tour' })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: 'NexBot guided tour' })).toBeNull();
   expect(screen.getByLabelText('SKU identifier')).toBeVisible();
   expect(document.documentElement.style.overflow).toBe('');
 });
@@ -221,7 +221,7 @@ it('handles native dialog cancellation and restores the launcher focus', async (
   const tour = await start('floor');
   fireEvent(tour, new Event('cancel', { cancelable: true }));
   await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Open OptiBot guide' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Open NexBot guide' })).toHaveFocus()
   );
   expect(document.querySelector('.ob-tour')).toBeNull();
 });
@@ -232,13 +232,13 @@ it('persists greeting opt-out across logout while keeping manual help and user i
   view.unmount();
   clearSession();
   const second = await mount();
-  expect(screen.queryByRole('complementary', { name: 'OptiBot welcome' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Open OptiBot guide' })).toBeVisible();
+  expect(screen.queryByRole('complementary', { name: 'NexBot welcome' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Open NexBot guide' })).toBeVisible();
   second.unmount();
   clearSession();
   user.id = 'another-user';
   await mount();
-  expect(screen.getByRole('complementary', { name: 'OptiBot welcome' })).toBeVisible();
+  expect(screen.getByRole('complementary', { name: 'NexBot welcome' })).toBeVisible();
 });
 it('tours actual inspector controls while retaining entered quantity and the fixed actions', async () => {
   await mount();
@@ -246,7 +246,7 @@ it('tours actual inspector controls while retaining entered quantity and the fix
   const dialog = screen.getByRole('dialog', { name: 'Slot A-01-1' });
   await userEvent.clear(within(dialog).getByLabelText('Quantity', { exact: true }));
   await userEvent.type(within(dialog).getByLabelText('Quantity', { exact: true }), '2');
-  await userEvent.click(screen.getByRole('button', { name: 'Guide this slot with OptiBot' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guide this slot with NexBot' }));
   await target('slot-capacity');
   for (const name of ['slot-stock', 'slot-pick', 'slot-transfer']) {
     await next();
@@ -260,7 +260,7 @@ it('tours actual inspector controls while retaining entered quantity and the fix
 it('limits an empty-slot tour to details and uses the empty-stock fallback', async () => {
   await mount();
   await userEvent.click(screen.getByRole('button', { name: /Inspect slot A-01-2/ }));
-  await userEvent.click(screen.getByRole('button', { name: 'Guide this slot with OptiBot' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guide this slot with NexBot' }));
   await target('slot-capacity');
   await next();
   await target('slot-empty');
@@ -272,9 +272,9 @@ it.each(['company-admin', 'platform-admin'])(
   async (role) => {
     user.role = role;
     await mount();
-    expect(screen.queryByRole('button', { name: 'Open OptiBot guide' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open NexBot guide' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /Inspect slot A-01-1/ }));
-    expect(screen.queryByRole('button', { name: 'Guide this slot with OptiBot' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Guide this slot with NexBot' })).toBeNull();
   }
 );
 it('guides 3D controls in the full window and preserves filters when starting the floor overview', async () => {
@@ -297,7 +297,7 @@ it('guides 3D controls in the full window and preserves filters when starting th
 });
 it('prevents starting a tour when stock needs confirmation', async () => {
   sessionStorage.setItem(
-    'optivault-stock-retry-v3-WH-BOT',
+    'nexvault-stock-retry-v3-WH-BOT',
     JSON.stringify({
       action: 'remove',
       body: { slotId: 'A-01-1', sku: 'SKU-BOT', quantity: 1 },

@@ -21,7 +21,7 @@ it('preserves an uncertain operation key across a module reload and retry', asyn
   await expect(
     first.stockAction('allocate', 'WH-TEST', { item: { sku: 'SKU-1' } })
   ).rejects.toMatchObject({ status: 0 });
-  expect(Object.keys(sessionStorage).some((k) => k.startsWith('optivault-operation-v3-'))).toBe(
+  expect(Object.keys(sessionStorage).some((k) => k.startsWith('nexvault-operation-v3-'))).toBe(
     true
   );
   vi.resetModules();
@@ -40,7 +40,7 @@ it('preserves an uncertain operation key across a module reload and retry', asyn
   await expect(
     second.stockAction('allocate', 'WH-TEST', { item: { sku: 'SKU-1' } })
   ).resolves.toMatchObject({ message: 'Already saved' });
-  expect(Object.keys(sessionStorage).some((k) => k.startsWith('optivault-operation-v3-'))).toBe(
+  expect(Object.keys(sessionStorage).some((k) => k.startsWith('nexvault-operation-v3-'))).toBe(
     false
   );
 });
@@ -57,7 +57,7 @@ it('drops an operation key after a definitive validation rejection', async () =>
   await expect(
     api.stockAction('allocate', 'WH-TEST', { item: { sku: 'BAD' } })
   ).rejects.toMatchObject({ status: 400 });
-  expect(Object.keys(sessionStorage).some((k) => k.startsWith('optivault-operation-v3-'))).toBe(
+  expect(Object.keys(sessionStorage).some((k) => k.startsWith('nexvault-operation-v3-'))).toBe(
     false
   );
 });
@@ -83,7 +83,7 @@ it('retains the operation key when an HTTP success does not contain a confirmed 
   await expect(
     api.stockAction('allocate', 'WH-TEST', { item: { sku: 'SKU-1' } })
   ).rejects.toMatchObject({ status: 0 });
-  expect(Object.keys(sessionStorage).some((key) => key.startsWith('optivault-operation-v3-'))).toBe(
+  expect(Object.keys(sessionStorage).some((key) => key.startsWith('nexvault-operation-v3-'))).toBe(
     true
   );
   await expect(
