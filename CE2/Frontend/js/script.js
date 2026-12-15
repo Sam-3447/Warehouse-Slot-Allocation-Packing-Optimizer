@@ -3,7 +3,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const grid = document.getElementById("slotGrid");
-    const message = document.getElementById("optivaultMessage");
+    const message = document.getElementById("nexvaultMessage");
     const toggle = document.getElementById("themeToggle");
     const root = document.documentElement;
 
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (toggle) {
 
         const savedTheme =
-            localStorage.getItem("slotwise-theme");
+            localStorage.getItem("nexvault-theme");
 
         const systemDark =
             window.matchMedia &&
@@ -207,7 +207,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
                 localStorage.setItem(
-                    "slotwise-theme",
+                    "nexvault-theme",
                     nextTheme
                 );
 
@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 // =====================================================
-// OPTIVAULT — ACCESS MODAL (TWO-STEP ROLE SELECTOR)
+// NEXVAULT — ACCESS MODAL (TWO-STEP ROLE SELECTOR)
 // Append to the end of script.js
 //
 // FLOW
@@ -410,7 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // which form to show
         try {
 
-            localStorage.setItem("optivault-role", role);
+            localStorage.setItem("nexvault-role", role);
 
         } catch (error) {
 

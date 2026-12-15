@@ -1,5 +1,5 @@
 /**
- * OptiVault Central API Configuration
+ * NEXVAULT Central API Configuration
  * Supports Local Development, Vercel Frontend, and Render Backend Deployments.
  */
 (function (window) {
@@ -7,10 +7,10 @@
 
   // 1. Check for manual override in localStorage or window
   // Allows testing any backend URL without modifying code:
-  // In DevTools console: OptiVaultAPI.setBackendUrl('https://your-app.onrender.com')
+  // In DevTools console: NexVaultAPI.setBackendUrl('https://your-app.onrender.com')
   const getStoredOverride = function () {
     try {
-      return localStorage.getItem('OPTIVAULT_API_URL');
+      return localStorage.getItem('NEXVAULT_API_URL');
     } catch (e) {
       return null;
     }
@@ -18,12 +18,12 @@
 
   // 2. Default Render Production Backend URL
   // Can be adjusted if a default custom domain is used
-  const DEFAULT_RENDER_BACKEND = 'https://optivault-backend.onrender.com';
+  const DEFAULT_RENDER_BACKEND = 'https://nexvault-backend.onrender.com';
 
   function resolveBaseUrl() {
     // Priority 1: Window object override (e.g. injected at build or script level)
-    if (window.__OPTIVAULT_API_URL__) {
-      return window.__OPTIVAULT_API_URL__.replace(/\/+$/, '');
+    if (window.__NEXVAULT_API_URL__) {
+      return window.__NEXVAULT_API_URL__.replace(/\/+$/, '');
     }
 
     // Priority 2: Stored override in localStorage
@@ -49,7 +49,7 @@
     // Priority 4: Cloud deployment (Vercel, Render, etc.)
     // When hosted on Vercel with vercel.json rewrites, relative path '' is proxied to Render.
     // If vercel.json is not yet set up, returning DEFAULT_RENDER_BACKEND enables direct CORS calls.
-    if (window.__OPTIVAULT_DIRECT_RENDER__) {
+    if (window.__NEXVAULT_DIRECT_RENDER__) {
       return DEFAULT_RENDER_BACKEND;
     }
 
@@ -66,17 +66,17 @@
     return base ? `${base}${cleanPath}` : cleanPath;
   }
 
-  window.OptiVaultAPI = {
+  window.NexVaultAPI = {
     getBaseUrl: resolveBaseUrl,
     getUrl: getApiUrl,
     setBackendUrl: function (url) {
       try {
         if (url) {
-          localStorage.setItem('OPTIVAULT_API_URL', url.trim());
-          console.log('[OptiVault API] Backend URL set to:', url.trim());
+          localStorage.setItem('NEXVAULT_API_URL', url.trim());
+          console.log('[NEXVAULT API] Backend URL set to:', url.trim());
         } else {
-          localStorage.removeItem('OPTIVAULT_API_URL');
-          console.log('[OptiVault API] Reset to default relative path');
+          localStorage.removeItem('NEXVAULT_API_URL');
+          console.log('[NEXVAULT API] Reset to default relative path');
         }
       } catch (e) {}
     }
