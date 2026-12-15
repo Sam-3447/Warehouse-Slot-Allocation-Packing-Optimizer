@@ -14,10 +14,10 @@ export function ManagementHeader({ children, context }) {
   return (
     <header className="cw-header">
       <div className="cw-header-inner">
-        <Link className="cw-brand" to="/" aria-label="OptiVault home">
-          <span>OV</span>
+        <Link className="cw-brand" to="/" aria-label="NEXVAULT home">
+          <span>NV</span>
           <strong>
-            Opti<span>Vault</span>
+            NEX<span>VAULT</span>
           </strong>
           {platform && <small className="pw-platform-label">PLATFORM</small>}
         </Link>

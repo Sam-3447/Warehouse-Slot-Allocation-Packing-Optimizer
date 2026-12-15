@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 export function Theme({ name, title, children }) {
   useLayoutEffect(() => {
-    document.title = title + ' — OptiVault';
+    document.title = title + ' — NEXVAULT';
     const links = (
       name === 'spatial'
         ? ['floor', 'spatial']
@@ -52,7 +52,7 @@ export function Header({ title, subtitle, children, search }) {
   return (
     <header>
       <Link to="/" className="logo">
-        <div className="sq">O</div>
+        <div className="sq">N</div>
         <div>
           <b>{title}</b>
           <span>{subtitle}</span>

@@ -4,13 +4,13 @@ import '../styles/navigation.css';
 
 export default function PageState({ title, description, error, children }) {
   useEffect(() => {
-    document.title = title + ' — OptiVault';
+    document.title = title + ' — NEXVAULT';
   }, [title]);
   return (
     <main className="page-state">
       <div className="page-state-card">
-        <Link to="/" className="page-state-brand" aria-label="OptiVault home">
-          Opti<span>Vault</span>
+        <Link to="/" className="page-state-brand" aria-label="NEXVAULT home">
+          NEX<span>VAULT</span>
         </Link>
         <h1>{title}</h1>
         {description && <p>{description}</p>}
