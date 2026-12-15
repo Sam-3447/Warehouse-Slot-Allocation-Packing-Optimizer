@@ -57,7 +57,7 @@ app.use(express.static(path.join(__dirname)));
 // API Root Status
 app.get('/api', (req, res) => {
   res.status(200).json({
-    name: 'OptiVault Backend Optimization Engine API',
+    name: 'NEXVAULT Backend Optimization Engine API',
     status: 'online',
     version: '1.0.0',
     endpoints: {
@@ -76,7 +76,7 @@ app.get('/api/health', (req, res) => {
 
   res.status(200).json({
     status: 'healthy',
-    service: 'OptiVault Backend',
+    service: 'NEXVAULT Backend',
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime()),
     database: dbStatusMap[dbState] || 'unknown'
@@ -95,7 +95,7 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5001;
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`==================================================`);
-  console.log(`  OPTIVAULT SERVER RUNNING ON PORT ${PORT}`);
+  console.log(`  NEXVAULT SERVER RUNNING ON PORT ${PORT}`);
   console.log(`  Frontend: http://localhost:${PORT}`);
   console.log(`  API Auth: http://localhost:${PORT}/api/auth`);
   console.log(`  API Admin: http://localhost:${PORT}/api/admin`);

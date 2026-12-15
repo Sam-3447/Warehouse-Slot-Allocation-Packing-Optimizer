@@ -16,13 +16,13 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'optivault_fallback_secret_key_2026');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'nexvault_fallback_secret_key_2026');
 
     if (decoded.role === 'platform-admin') {
       req.user = {
         role: 'platform-admin',
         email: decoded.email,
-        company: 'OptiVault'
+        company: 'NEXVAULT'
       };
       return next();
     }
