@@ -568,8 +568,8 @@ This is a classroom B2B warehouse management project with working account, facil
 
 | Contributor | Main contribution area |
 | --- | --- |
-| [Tarun](https://github.com/Karun982) | Backend, deployment configuration, setup, and backend verification |
-| [Sanyam](https://github.com/Vivach2005) | Public website, account pages, company/platform portals, and frontend setup |
+| [Tarun](https://github.com/Tarun3068) | Backend, deployment configuration, setup, and backend verification |
+| [Sanyam](https://github.com/Sam-3447) | Public website, account pages, company/platform portals, and frontend setup |
 | [Gaurav](https://github.com/Sakshamv511) | Warehouse operations, reports, 3D inspection, and NexBot |
 
 The repository preserves the team's authored commits and the CE1, CE2, and current React submissions for evaluation.
